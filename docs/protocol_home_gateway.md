@@ -60,8 +60,8 @@ Wording shortened on 25 November 2026 (author's decision; same scope, H1-H5 unch
 Three sub-questions, one per part of the title (reduced from four on 12 November 2026: the old SQ3, checker and
 fallback, is now the last part of SQ1; the old SQ4, deployment, is now SQ3):
 
-- **SQ1 (interpreting household plans):** How accurately does a small model turn household plans into optimiser
-  requirements, and what do checks and a cloud fallback add?
+- **SQ1 (interpreting household plans; reworded 11 Dec 2026, same scope):** Can a small model turn household plans
+  into optimiser requirements as accurately as a cloud model, with and without rule-based checks?
 - **SQ2 (configuring an optimiser):** Can a small model configure the optimiser from the house's history as well
   as a cloud model and better than an automatic tuner?
 - **SQ3 (on local hardware):** Does the saving of running the model on the gateway outweigh its cost in time,

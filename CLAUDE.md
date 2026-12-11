@@ -9,7 +9,7 @@ earlier `new-thesis/home-gateway` branch points to the same history); the first 
 ## Ground rules
 
 - **Commit or push only when the author asks.** Otherwise make and verify changes, then list the changed files.
-- **All prototype results are exploratory**; the answer keys are drafts until the author checks them.
+- **All prototype results are exploratory**; the answer keys of the 22 + 14 plans were checked by the author (11 Dec 2026).
 - **No held-out plans (option D, author's decision 26 Nov 2026):** SQ1 (H1-H3) is reported descriptively on the 22
   test and 14 development plans and stays exploratory; only H4 (Configurator, held-out weeks) and H5 (hardware) are
   registered, before their run. Never tune on the 22 test plans; develop on `plans_dev.json`.
@@ -32,12 +32,12 @@ earlier `new-thesis/home-gateway` branch points to the same history); the first 
 | `src/hems/` | the `hems` package of the first thesis; **the prototypes import it** (`agents.llm` model registry and cost, `agents.harness`, `core.models`, `core.evaluate`, `data.tariff`, `data.prices`, `data.refit`, `run`), so keep it and run `uv run pytest` after changing it |
 | `results/`, `data/scenarios*`, `data/pilot`, `data/rapt`, `demo/`, `deploy/`, `configs/`, `parked/`, `scripts/` | results, benchmarks, demo and campaign scripts of the first thesis (on `old-thesis`); not used by this thesis |
 
-## Research questions (shortened 25 Nov 2026; H1-H5 unchanged, drafts until registration)
+## Research questions (shortened 25 Nov 2026; H1-H5 final since 11 Dec 2026)
 
 - **RQ**: How can small language models on a home energy gateway reliably interpret household plans and configure an
   optimiser?
-- **SQ1**: How accurately does a small model turn household plans into optimiser requirements, and what do checks and
-  a cloud fallback add? (H1-H3)
+- **SQ1** (reworded 11 Dec 2026): Can a small model turn household plans into optimiser requirements as accurately as a
+  cloud model, with and without rule-based checks? (H1-H3; the cloud fallback is part of the same comparison)
 - **SQ2**: Can a small model configure the optimiser from the house's history as well as a cloud model and better
   than an automatic tuner? (H4)
 - **SQ3**: Does the saving of running the model on the gateway outweigh its cost in time, energy, money and privacy?
@@ -161,7 +161,10 @@ include, 7 exclude (kappa 0.92); 65 reports still to retrieve; Scopus search C s
 - Numbers in the text must match the data; hand-typed numbers are updated whenever a run or dataset changes.
 - Only verified references (DOI, publisher or official page checked); APA style in the `hangparas` block,
   alphabetical; add new keys to `AUTHORS` in `build_gateway_thesis.py`.
-- Parts without results say "In process."
+- **No status words in the thesis** (author's decision, 11 Dec 2026): no "in process", "draft", "provisional",
+  "not yet" or "so far". Write unfinished parts as method in the present tense, report the scoping review as done
+  on the 34 assessed full texts (the rest as limitations), answers as "from the pilots", and the Monitor and
+  Explainer as designed, with implementation as future work. Table 3.1 has no Status column.
 - **Avoid em dashes** (`---`, "—"): rewrite with commas, parentheses, a colon or a separate sentence; the same in
   table cells. If one is unavoidable, tie it to the preceding word (`word~--- next`).
 - No repository file paths in the thesis text; readers do not see the repository.

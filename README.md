@@ -11,8 +11,8 @@ and its pilots in `prototypes/`.
 **RQ:** How can small language models on a home energy gateway reliably interpret household plans and
 configure an optimiser?
 
-- **SQ1** (interpreting household plans): how accurately does a small model turn household plans into
-  optimiser requirements, and what do checks and a cloud fallback add?
+- **SQ1** (interpreting household plans): can a small model turn household plans into optimiser requirements
+  as accurately as a cloud model, with and without rule-based checks?
 - **SQ2** (configuring an optimiser): can a small model configure the optimiser from the house's history as
   well as a cloud model and better than an automatic tuner?
 - **SQ3** (local hardware): does the saving of running the model on the gateway outweigh its cost in time,

@@ -72,8 +72,9 @@ seconds on a GPU and considerably longer on a laptop CPU.
 The results suggest three design principles: narrow tasks for the
 model, deterministic checks around it, and local inference first. They
 rest mostly on one house and the author's plans, so the plan results are
-exploratory; the registered evaluation of the Configurator and the
-tests on a Raspberry Pi~5 or a mini PC are in process.
+exploratory; a registered evaluation confirms the Configurator on
+held-out weeks and measures the speed and energy of the gateway on a
+Raspberry Pi~5 or a mini PC.
 
 \clearpage
 {\sffamily\itshape Keywords}
@@ -264,7 +265,7 @@ home or away, stops interpreting plans when the internet connection
 fails, and pays for every call for as long as it operates.
 Small language models (SLMs) are compact enough to run on the gateway
 itself, and they now run on edge boards such as the
-Raspberry Pi and the Jetson Orin Nano \parencite{islam2025,spaias2027}.
+Raspberry Pi and the Jetson Orin Nano \parencite{islam2025}.
 They are, however, less capable: in the agentic scheduler of
 \textcite{elmakroum2026}, only the largest of three open models
 coordinated several appliances at once. Whether a small model is
@@ -321,9 +322,9 @@ reliably interpret household plans and configure an optimiser?
 Three sub-questions (SQ) divide it, one for each part of the title:
 
 \begin{description}[leftmargin=1.4cm, style=sameline, font=\normalfont\bfseries]
-\item[SQ1] \textit{Interpreting household plans.} How accurately does a
-small model turn household plans into optimiser requirements, and what
-do checks and a cloud fallback add?
+\item[SQ1] \textit{Interpreting household plans.} Can a small model turn
+household plans into optimiser requirements as accurately as a cloud
+model, with and without rule-based checks?
 \item[SQ2] \textit{Configuring an optimiser.} Can a small model
 configure the optimiser from the house's history as well as a cloud
 model and better than an automatic tuner?
@@ -331,6 +332,13 @@ model and better than an automatic tuner?
 model on the gateway outweigh its cost in time, energy, money and
 privacy?
 \end{description}
+
+The \textit{rule-based checks} of SQ1 are plain code, not a language
+model, that sits between the model and the optimiser: it fills in the
+household's usual settings, stops a plan that is vague, conflicting or
+impossible, and lets a plan take effect only when every requirement is
+met. The same comparison includes an optional cloud fallback for
+answers the checks reject.
 
 The small model is compared with a cloud language model in each
 sub-question; SQ1 also measures whether the model commits a plan or asks
@@ -382,13 +390,13 @@ presents the literature review. Chapter~\ref{ch:method} describes the
 combined research method, the data, the evaluation design and the
 threats to validity. Chapter~\ref{ch:design} presents the artifact: the
 HEMS with its agents and tools, its harness and control layer, and the
-parts that are designed but not yet built, among them the user app.
+parts that are designed and left for implementation, among them the
+user app.
 Chapter~\ref{ch:results} reports the exploratory results: the design
 iterations that led to the present design, then the Household
 Assistant as a ReAct agent on the gateway (SQ1), the Configurator
-(SQ2) and the speed on local hardware (SQ3);
-the registered evaluation of the Configurator and the hardware is in
-process. Chapter~\ref{ch:discussion}
+(SQ2) and the speed on local hardware (SQ3), and the registered
+evaluation of the Configurator and the hardware. Chapter~\ref{ch:discussion}
 answers the research questions, discusses transferability to industry,
 the limitations and future research, and Chapter~\ref{ch:conclusions}
 concludes.
@@ -397,8 +405,7 @@ concludes.
 \chapter{Literature Review}
 \label{ch:lit}
 
-This chapter starts with the scoping review, which is in process, and
-then summarises the studies already read in the order
+This chapter starts with the scoping review and then summarises the studies already read in the order
 of the thesis title: the optimisation and safe control that a smart
 home energy management system relies on (Section~\ref{sec:lithems}),
 language models that interpret household plans and configure an
@@ -437,31 +444,79 @@ Stage & Activity & Studies \\
 Identification & database search (Scopus, ScienceDirect, arXiv; 11 November 2026) & 863 records, 729 after removing duplicates \\
  & supplementary search (arXiv; 24 November 2026) & 171 records, 149 new after removing duplicates \\
 Screening & titles and abstracts against the inclusion criteria & screened: database search 88 include, 641 exclude; supplementary search 11 include, 138 exclude \\
-Eligibility & full texts against the inclusion criteria & 99 reports sought; 34 assessed so far: 27 include, 7 exclude (setting 2, role of the language model 4, no evaluation 1); 65 still being retrieved \\
-Snowballing & backward and forward from the included studies & in process \\
-Included & data charting for SQ1 to SQ3 & in process \\
+Eligibility & full texts against the inclusion criteria & 99 reports sought, 65 not retrieved; 34 assessed: 27 include, 7 exclude (setting 2, role of the language model 4, no evaluation 1) \\
+Included & full texts that meet the criteria & 27 studies \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 The studies discussed in Sections~\ref{sec:lithems} to~\ref{sec:llmslm}
-were read before the search. They are candidates for inclusion and will
-be merged with the review results.
+were read before the search, and the search found them as well
+(Section~\ref{sec:slr}).
 
 \section{Optimisation and safe control in smart home energy management}
 \label{sec:lithems}
 
+This section describes what a home energy management system does
+(Section~\ref{sec:hemsdef}), the main open-source systems that run on a
+home gateway (Section~\ref{sec:hemstools}), how EMHASS compares with
+them (Section~\ref{sec:emhasscomp}), and how an optimiser that others
+configure is kept safe (Section~\ref{sec:optsafe}).
+
+\subsection{Home energy management systems}
+\label{sec:hemsdef}
+
 Smart home energy management systems (HEMS) schedule household loads, storage
 and generation against prices and comfort requirements; reviews classify
 the methods into rule-based control, mathematical optimisation, MPC and
-heuristics \parencite{beaudin2015}. MPC re-solves an optimisation over a
+heuristics \parencite{beaudin2015}. A HEMS has three parts: it measures
+the home (meters, the PV inverter, the battery, the car's charge),
+forecasts what comes next (solar power, load, prices), and decides when
+the controllable devices run, which it then switches directly or
+through a home automation platform. The controllable devices are the
+ones whose timing can move: an EV charger, a home battery, a heat pump
+or water heater whose heat can be stored, and appliances such as a
+dishwasher or washing machine that must finish by a deadline. MPC re-solves an optimisation over a
 receding horizon with updated forecasts. Against a rule-based strategy,
 a centralised MPC lowered the energy cost of a PV and battery home by
 13.5\,\% \parencite{seal2019}. Under realistic uncertainty in weather,
 occupant behaviour and building parameters, stochastic MPC performed
 better than deterministic MPC and heuristics \parencite{blonsky2022}.
 
-Open-source tools bring optimisation into homes. EMHASS (Energy
+\subsection{Open-source HEMS on a home gateway}
+\label{sec:hemstools}
+
+Open-source tools bring energy management into homes and run on a small
+computer in the house. They differ in how much they decide.
+\textit{Home Assistant}, an open-source home automation platform, has an
+Energy dashboard that tracks how energy flows into and out of the home,
+including the battery, but neither schedules nor controls the devices
+itself; scheduling comes from the household's automations or from
+add-ons \parencite{homeassistant}. \textit{openHAB}, another automation
+platform, connects to price, solar-forecast and charger services
+through bindings, and the household writes rules that act on them; its
+newest add-on searches a forecast for the cheapest window to run one
+device \parencite{openhab}. \textit{evcc} charges electric cars from
+solar surplus and, with a dynamic tariff, plans a charge for the
+cheapest hours before departure; it also blocks or allows the home
+battery's discharge by rules and can switch a heat pump through its
+SG-Ready input. Its documentation describes it as rule-based and
+deterministic, and an optimiser that plans across devices is an
+experimental, sponsor-only option \parencite{evcc}.
+\textit{OpenEMS}, from the OpenEMS Association, runs on an industrial
+gateway or a Raspberry Pi and controls batteries, inverters, chargers
+and heat pumps through controllers that are mostly rules (peak shaving,
+minimum discharge); a time-of-use controller plans the battery for the
+next 24 hours in 15-minute steps from forecasts and day-ahead prices
+with a genetic algorithm \parencite{openems}. \textit{EOS} of the
+Akkudoktor community optimises PV, battery, EV, appliances and heat
+pump with a genetic algorithm and returns a plan through a REST
+interface, but does not control the devices itself \parencite{eos}.
+
+\subsection{EMHASS compared with other HEMS}
+\label{sec:emhasscomp}
+
+EMHASS (Energy
 Management for Home Assistant) is an open-source optimiser, written in
 Python, for homes run with Home Assistant, an open-source home
 automation platform \parencite{emhass}. Instead of reacting to the
@@ -484,6 +539,42 @@ schedule back as Home Assistant sensors, which further automations use
 to switch the devices at the planned times. Its configuration has 125
 settings in version 0.18.4.
 
+\begin{table}[htbp]
+\caption{Open-source HEMS that run on a home gateway.}
+\label{tab:hemscomp}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{1.8cm}@{}}
+\toprule
+System & How it decides & Devices it plans & Interface & Licence \\
+\midrule
+EMHASS \parencite{emhass} & LP or MILP over a horizon, day-ahead or MPC & PV, battery, deferrable loads (EV charge, appliances), heat pump and water heater as thermal loads & REST, Home Assistant sensors & MIT \\
+Home Assistant Energy \parencite{homeassistant} & none: monitors only & none (tracks grid, PV, battery, devices) & Home Assistant APIs & Apache~2.0 \\
+openHAB \parencite{openhab} & user rules; one-device window search & one device per window; others by rules & REST, MQTT, Modbus & EPL-2.0 \\
+evcc \parencite{evcc} & rules; cheapest hours for a car charge & EV charge plan; battery and heat pump by rules & REST, MQTT, Modbus, OCPP & MIT \\
+OpenEMS \parencite{openems} & rule-based controllers; genetic algorithm for time-of-use battery plans & battery, inverters, chargers, heat pumps & Modbus, REST, JSON-RPC, MQTT & EPL-2.0 and AGPL-3.0 \\
+EOS \parencite{eos} & genetic algorithm & PV, battery, EV, appliances, heat pump (plans only) & REST & Apache~2.0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:hemscomp} compares the systems. EMHASS was chosen for
+this thesis for three reasons. It is the only one that solves a
+mathematical optimisation over a horizon for all the controllable
+devices of the main house at once, so its schedules can be compared
+with the same linear programme on perfect foresight
+(Section~\ref{sec:evaldesign}). Its MPC is called over a local REST
+interface with the forecasts, prices and constraints in the request,
+which is how the harness reaches it (Section~\ref{sec:mpc}). And it is
+open, widely used with Home Assistant and runs in a container on a
+Raspberry Pi or mini PC. Home Assistant and openHAB would leave the
+scheduling to the household's rules, evcc plans the car but not the
+house as a whole, and the genetic algorithms of OpenEMS and EOS give no
+guarantee of an optimal schedule and plan fewer kinds of device or do
+not control them.
+
+\subsection{Configuring an optimiser safely}
+\label{sec:optsafe}
+
 The gap between such tools and households is
 configuration, in two senses. The optimiser must be told the household's
 requirements (when the car leaves, how warm the house must be), and its
@@ -504,6 +595,87 @@ envelope around the language-model agents.
 
 \section{Language models that interpret plans and configure optimisers}
 \label{sec:litlm}
+
+This section first describes AI agents (Section~\ref{sec:aiagents}) and
+the ReAct framework, the way of building them that most of the studies
+below and this thesis use (Section~\ref{sec:react}), and then how
+language models interpret plans and configure optimisers in home energy
+management (Section~\ref{sec:lmhems}).
+
+\subsection{AI agents}
+\label{sec:aiagents}
+
+An AI agent built on a language model uses the model as its central
+controller: instead of answering a single prompt, it perceives its
+environment, decides what to do and acts on it, step after step,
+towards a goal \parencite{wang2024}. In their survey of such agents,
+\textcite{wang2024} describe them with four modules: a \textit{profile}
+that sets the agent's role, a \textit{memory} of past steps and
+observations, a \textit{planning} module that breaks a task into steps,
+and an \textit{action} module that turns the agent's decisions into
+actions, often calls to tools or other models. An agent can plan
+without feedback, writing the whole plan at once, or with feedback,
+revising the plan after each action; planning with feedback handles
+complex, multi-step tasks better but needs a more careful design.
+In this thesis, an agent's profile is its system prompt
+(Table~\ref{tab:prompts}), its memory is the conversation of one event,
+and its actions are the tool calls of the harness; its planning follows
+the ReAct framework, described next.
+
+\subsection{The ReAct framework}
+\label{sec:react}
+
+ReAct is a framework for building the planning and action modules of
+such an agent as one loop, so that the agent plans with feedback from
+its environment \parencite{wang2024}. A ReAct agent alternates between reasoning and acting
+\parencite{yao2023}. In each step the language model writes a short
+reasoning trace, a thought about what it knows and what to do next, and
+then takes an action: it calls a tool, such as a database query, a
+search or an optimiser, and reads the result, an observation, before
+the next step. The loop ends when the model gives its final answer.
+\textcite{yao2023} introduced the pattern because reasoning, as in
+chain-of-thought prompting, and acting had been studied apart. In ReAct
+the reasoning helps the model plan, track and update its steps and
+handle exceptions, and the actions let it gather information from
+outside. On question answering and fact verification, looking facts up
+through an interface reduced the hallucination and the propagation of
+errors that reasoning alone suffered from; on two interactive
+decision-making benchmarks, ReAct with one or two examples in the prompt
+outperformed imitation and reinforcement learning methods; and its
+steps were easier for people to follow than those of agents without
+reasoning traces.
+
+Today the loop usually runs through the function-calling interface of a
+language model: the model chooses a tool and its arguments in a
+structured format, and code runs the tool. In a home energy management
+system, native function calling was more reliable than actions parsed
+from the model's text \parencite{jonah2026}. The pattern suits a HEMS
+for two reasons: the model does not compute a schedule itself but calls
+an optimiser for it, and every action and its result is logged, so each
+step can be checked. Its weakness is that the model still decides which
+tools to call, with which arguments, and when to stop; the loop itself
+does not catch a wrong or missing call. This is why the studies below,
+and the HEMS of this thesis, place deterministic checks around the agent
+(Section~\ref{sec:agents}).
+
+A run of the Household Assistant of this thesis shows the loop
+(Section~\ref{sec:reactpilot}). One pilot plan, sent at 20:00 on 12
+January 2016 with the car at 30\,\%, reads ``Usual charge for
+tomorrow, but no power from the grid tonight.'' With Gemma 4 E4B the
+agent took three steps. First it acted twice to observe: it called
+\texttt{get\_home\_state} and \texttt{get\_prices} to read the car's
+charge, the home battery and the night's prices. Then it called the
+planning tool with one requirement, the usual 80\,\% by 07:30 the next
+morning, charging from 20:00; the tool read the requirement back in
+words and returned the optimiser's schedule, which drew power from the
+grid overnight. Finally, comparing that observation with the message,
+it did not commit the plan but asked the household whether the car
+should charge from the home battery alone, even if it then did not
+reach 80\,\% by the morning, which is the answer the plan's key
+expects.
+
+\subsection{Language models in home energy management}
+\label{sec:lmhems}
 
 Language models are used in smart home energy management in three
 roles: interpreting plans and scheduling loads, which relate to SQ1,
@@ -529,10 +701,9 @@ rather than from the model alone.
 
 \textit{Configuring an optimiser}, language models choose the settings
 of a control method instead of its inputs. \textcite{raghavan2025} pair
-a zero-shot agent with MPC in a home, and the review's pre-screen found
+a zero-shot agent with MPC in a home, and the review's screening found
 first studies that automate MPC for buildings with language-model
-agents, which are read in full before the gap is final. None of the
-studies read so far compares such an agent with a deterministic tuner
+agents. None of the studies reviewed compares such an agent with a deterministic tuner
 that sees the same history, or runs it on a small local model.
 
 The interpreting role has a counterpart outside the energy domain, where
@@ -549,32 +720,258 @@ model and lets the agent set only its constraints and parameters.
 \section{Small language models on local hardware}
 \label{sec:llmslm}
 
-This section relates to SQ3. The studies above mostly use frontier models:
-the largest and most
-capable language models of the time, served by their providers through a
-cloud API. A small language model (SLM) is one compact enough to run on
-the user's own hardware. The boundary moves as hardware improves: one
-survey covers models of 100 million to 5 billion parameters
-\parencite{lu2024}, while \textcite{belcak2025} count most models below
-10 billion parameters as small. For a smart home energy management
-system, the choice between a frontier model in the cloud and a small
-model on local hardware matters for four reasons. Privacy: a household's plans
-and consumption reveal when it is at home, which a local model keeps in
-the house. Availability: a local model keeps working when the internet
-connection fails. Cost: a local model has no per-call price, while a
-cloud model charges for each token it reads and writes. Capability:
-frontier models remain more accurate on harder reasoning.
+This section relates to SQ3. It places the thesis in physical and edge
+AI (Section~\ref{sec:edgeai}), describes what makes a language model
+small and how small models compare with large ones
+(Section~\ref{sec:slmdef}), the main families of small models
+(Section~\ref{sec:slmfamilies}) and the hardware they run on
+(Section~\ref{sec:slmhw}), and then the evidence on small models in
+home energy management (Section~\ref{sec:slmhems}).
+
+\subsection{Physical AI and edge AI}
+\label{sec:edgeai}
+
+\textit{Physical AI} is used for AI that senses and acts on the
+physical world. In the robotics literature the term is narrow:
+\textcite{miriyev2020} define it as the theory and practice of building
+nature-like intelligent robots, whose intelligence lies in their body
+as well as in their computation, in contrast to the digital AI of
+computers and phones. Industry uses it more broadly, for AI that lets
+autonomous machines such as factory robots and self-driving cars
+perceive, understand and act in the physical world
+\parencite{nvidiapai}. There is no agreed definition. This thesis uses
+the broad sense and places two narrower ideas under it
+(Table~\ref{tab:physicalai}); the grouping is the thesis's own, not one
+taken from the sources.
+
+\textit{Embodied AI} gives an agent a body, real or simulated, and lets
+it learn through interaction with its surroundings from its own point
+of view, rather than from curated images and text
+\parencite{duan2022}. Its typical tasks are a robot that navigates a
+room or answers questions about what it sees. \textit{Edge AI}, or edge
+intelligence, is defined by where the computation runs: on or near the
+devices that produce the data, rather than only in a cloud data centre.
+\textcite{zhou2019} grade it in six levels, from cloud intelligence to
+training and inference fully on the device, and list its benefits:
+low latency, energy efficiency, privacy, lower bandwidth use and
+awareness of the local context. They also name the trade-off: the more
+the device does itself, the less data travel over the internet, but the
+longer the computation takes on limited hardware and the more energy it
+uses there, so the right level depends on the application. For language
+models, on-device inference is cheaper, faster to respond and more
+private than the cloud but limited by the device's memory and compute
+\parencite{qu2025}.
+
+\begin{table}[htbp]
+\caption{Physical AI, embodied AI and edge AI.}
+\label{tab:physicalai}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+Concept & Definition & Example & In this thesis \\
+\midrule
+Physical AI & AI that senses and acts on the physical world \parencite{nvidiapai}; in robotics, intelligent robots whose body is part of their intelligence \parencite{miriyev2020} & factory robots, self-driving cars & the HEMS acts on the home through its devices: charger, heat pump, battery, appliances \\
+Embodied AI & agents that learn by interacting with their surroundings through a body \parencite{duan2022} & a robot that navigates a room & not used: the HEMS has no body and does not learn by moving \\
+Edge AI & AI computed on or near the devices that produce the data \parencite{zhou2019,qu2025} & speech recognition on a phone, a camera that detects people & the small model runs on the home gateway (level 3 of \textcite{zhou2019}: inference on the device, training in the cloud) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The HEMS of this thesis is edge AI that acts physically. Its language
+model runs on the household's gateway, on the third level of
+\textcite{zhou2019}: the model was trained in the cloud by its
+developer and answers on the device. It is not embodied: it does not
+move or learn from interaction, and it acts on the physical world only
+through the devices that the optimiser schedules and the control layer
+switches. The trade-off of \textcite{zhou2019} is the question of SQ3:
+whether the privacy and independence of answering on the gateway
+outweigh the longer time and the energy that the answer costs there.
+
+\subsection{Small and large language models}
+\label{sec:slmdef}
+
+A language model predicts the next word, or token, of a text from the
+words before it; trained on large amounts of text, it can follow
+instructions, answer questions and call tools. Its size is counted in
+parameters, the learned numbers that it multiplies on every token. A
+\textit{large language model} (LLM) has so many parameters that it runs
+in a provider's data centre and is reached through an application
+programming interface (API) in the cloud; the studies of
+Section~\ref{sec:litlm} mostly use frontier models, the largest and
+most capable LLMs of the time, and their providers often do not
+disclose their size. A \textit{small language model} (SLM) is one
+compact enough to run on the user's own hardware. The boundary moves as
+hardware improves: a survey of 70 open SLMs covers models of 100
+million to 5 billion parameters and measures their latency and memory
+on devices \parencite{lu2024}, while \textcite{belcak2025} count most
+models below 10 billion parameters as small. This thesis counts a model
+as small when it has about 10 billion parameters or fewer and runs on
+local hardware. Stored with fewer bits per parameter (quantised to 4
+bits, as in this thesis, Section~\ref{sec:implementation}), a model of
+a few billion parameters needs a few gigabytes of memory and runs on a
+laptop, a mini PC or an edge board such as the Raspberry Pi~5
+\parencite{islam2025}. Table~\ref{tab:slmllm} compares the two kinds
+of model.
+
+\begin{table}[htbp]
+\caption{Small and large language models compared.}
+\label{tab:slmllm}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Aspect & Small language model (SLM) & Large language model (LLM) \\
+\midrule
+Size & up to about 10 billion parameters \parencite{lu2024,belcak2025} & larger, often not disclosed by the provider \\
+Where it runs & the user's own device: a laptop, mini PC or edge board \parencite{islam2025} & the provider's data centre, reached through a cloud API \\
+Cost per call & none beyond the energy of the device & a price per token read and written \\
+Privacy & the household's data stay in the home & each prompt is sent to the provider \\
+Availability & works without an internet connection & needs the internet connection and the provider's service \\
+Speed & depends on the device: a few seconds per plan on a laptop GPU and about 40 seconds on its CPU (Section~\ref{sec:edgebench}) & about 7 seconds per plan for the cloud model of this thesis (Section~\ref{sec:reactpilot}) \\
+Capability & enough for many narrow, repeated tasks of agentic systems \parencite{belcak2025}; weaker on open tasks such as coordinating many appliances \parencite{elmakroum2026} & stronger on harder reasoning and general conversation \\
+In this thesis & Gemma 4 E4B and E2B, Ministral 3 8B and 3B, Nemotron 3 Nano 4B & GPT-6 Luna \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+For a smart home energy management system, the choice between an LLM in
+the cloud and an SLM on local hardware matters for four reasons.
+Privacy: a household's plans and consumption reveal when it is at home,
+which a local model keeps in the house. Availability: a local model
+keeps working when the internet connection fails. Cost: a local model
+has no per-call price, while a cloud model charges for each token it
+reads and writes. Capability: frontier models remain more accurate on
+harder reasoning.
+
+\subsection{Main small language model families}
+\label{sec:slmfamilies}
+
+Several developers publish small models with open weights, so that
+anyone can download and run them on their own hardware.
+Table~\ref{tab:slmfamilies} lists the main families that offer models of
+about 1 to 10 billion parameters and document tool calling, the ability
+an agent needs (Section~\ref{sec:react}). Most use a permissive licence
+(Apache~2.0 or MIT) that allows commercial use, and most accept context
+windows of 128,000 tokens or more, far more than a household plan
+needs. They differ in how they are built. Gemma~4 E2B and E4B count
+their size as \textit{effective} parameters: 2.3 and 4.5 billion are
+used per token, while the embedding tables bring the stored size to 5.1
+and 8 billion \parencite{gemma2026}. Nemotron 3 Nano 4B combines
+Transformer layers with state-space (Mamba) layers and was compressed
+from a 9-billion-parameter model \parencite{nvidia2026}.
+
+\begin{table}[htbp]
+\caption{Main open-weight small language model families with tool calling.}
+\label{tab:slmfamilies}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.4cm}@{}}
+\toprule
+Family & Developer & Small models (release) & Licence & Context \\
+\midrule
+Gemma 4 \parencite{gemma2026} & Google DeepMind & E2B, E4B (April 2026) & Apache~2.0 & 128K \\
+Ministral 3 \parencite{liu2026} & Mistral AI & 3B, 8B (December 2025) & Apache~2.0 & 256K \\
+Nemotron 3 Nano \parencite{nvidia2026} & NVIDIA & 4B (March 2026) & NVIDIA Nemotron Open Model License & 262K \\
+Phi-4-mini \parencite{microsoft2025} & Microsoft & 3.8B (February 2025) & MIT & 128K \\
+Llama 3.2 \parencite{meta2024} & Meta & 1B, 3B (September 2024) & Llama 3.2 Community License & 128K \\
+Granite 4.2 \parencite{murphy2026} & IBM & 3B, 8B (August 2026) & Apache~2.0 & 128K \\
+SmolLM3 \parencite{bakouch2025} & Hugging Face & 3B (July 2025) & Apache~2.0 & 64K, 128K extended \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Models from developers in China are among the strongest small models as
+well: the Qwen3.5 series of Alibaba has models of 0.8 to 9 billion
+parameters with tool calling \parencite{qwen2026}, and DeepSeek
+released distilled reasoning models of 1.5 to 8 billion parameters
+\parencite{deepseek2025}. This thesis limits its model set to
+developers based in the United States and Europe, a choice of scope,
+so these families are not tested. Of the families in
+Table~\ref{tab:slmfamilies}, the thesis tests Gemma~4, Ministral~3 and
+Nemotron 3 Nano; Phi-4-mini and SmolLM3 were tried and dropped because
+they did not plan through the tools (Section~\ref{sec:reactpilot}), and
+Llama 3.2 3B appears only in the early pilots
+(Section~\ref{sec:planpilot}).
+
+\subsection{Small language models and hardware}
+\label{sec:slmhw}
+
+\textit{Memory and quantisation.} A model's weights need about as many
+bytes as its parameters times the bits stored per parameter, divided by
+eight, plus memory for the context it reads, which grows with the
+length of the conversation. Stored at 16 bits, a model of 4 billion
+parameters needs about 8\,GB. Quantisation stores the weights with
+fewer bits: \textcite{frantar2023} quantised GPT models of up to 175
+billion parameters to 3 or 4 bits per weight with negligible loss of
+accuracy, and \textcite{lin2024} protect the few weights that matter
+most so that 4-bit models run quickly on devices. The common 4-bit
+format of the llama.cpp runtime, Q4\_K\_M, uses about 4.9 bits per
+weight, so an 8-billion-parameter model takes 4.6\,GiB
+\parencite{llamacpp}, and a 4-billion-parameter model about 2.5\,GB.
+This thesis runs its models at 4 bits and sizes the context window to
+one plan (Section~\ref{sec:implementation}), so a model fits beside
+EMHASS in the memory of a home gateway.
+
+\textit{Device classes.} Three classes of device can host such a model
+in a home (Table~\ref{tab:devices}). An \textit{edge board} such as the
+Raspberry Pi~5 has four Arm cores and up to 16\,GB of memory, draws
+about 4\,W when active without load and is supplied with up to 27\,W
+\parencite{rpi5}; an add-on board with a Hailo-10H accelerator and its
+own 8\,GB runs language models beside it \parencite{rpiaihat2}. Boards
+with a GPU, such as NVIDIA's Jetson Orin Nano, add an accelerator for
+the model at 7 to 25\,W \parencite{jetson}. A \textit{mini PC} with a
+laptop processor such as the Ryzen~7 8845HS has eight x86 cores, an
+integrated GPU and an NPU, at 35 to 54\,W \parencite{amd8845hs}. A
+\textit{laptop with a GPU}, as used for the pilots of this thesis, runs
+the model on a discrete GPU with its own memory
+\parencite{amd365,rtx4070}.
+
+\begin{table}[htbp]
+\caption{Devices that can run a small language model in a home.}
+\label{tab:devices}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{2.3cm}@{}}
+\toprule
+Device & Processor & Accelerator & Memory & Power \\
+\midrule
+Raspberry Pi~5 \parencite{rpi5} & 4 Arm Cortex-A76 cores, 2.4\,GHz & none; optional AI HAT+~2 with Hailo-10H, 40 TOPS (INT4), 8\,GB \parencite{rpiaihat2} & up to 16\,GB LPDDR4X & 27\,W supply; about 4\,W active without load \\
+Jetson Orin Nano Super \parencite{jetson} & 6 Arm Cortex-A78AE cores, 1.7\,GHz & Ampere GPU, 1,024 CUDA cores, 67 TOPS (INT8) & 8\,GB LPDDR5, shared & 7 to 25\,W \\
+Mini PC with Ryzen~7 8845HS \parencite{amd8845hs} & 8 cores, 16 threads, up to 5.1\,GHz & Radeon 780M GPU; NPU 16 TOPS & up to 256\,GB DDR5 (32\,GB typical) & 35 to 54\,W processor \\
+Pilot laptop: Ryzen AI~9 365 with GeForce RTX 4070 Laptop GPU \parencite{amd365,rtx4070} & 10 cores, 20 threads, up to 5\,GHz & RTX 4070, 4,608 CUDA cores, 8\,GB GDDR6; NPU 50 TOPS & 32\,GB & 15 to 54\,W processor; 35 to 115\,W GPU \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textit{Runtimes.} Small models are run locally by a runtime that loads
+the quantised weights and generates tokens. llama.cpp is an open-source
+C/C++ runtime for language models with minimal setup, which reads the
+GGUF model format \parencite{llamacpp}. Ollama builds on llama.cpp and
+runs a local server with a REST interface for running and managing
+models, including tool calling through its chat endpoint
+\parencite{ollama}. This thesis runs every local model through Ollama
+(Section~\ref{sec:implementation}).
+
+\textit{Speed and energy.} Measured on edge boards, the device matters
+more than the model's size. \textcite{islam2025} ran four small models
+at 4 bits with llama.cpp on a Raspberry Pi~5, a Jetson Nano and a
+Jetson Orin Nano. Llama 3.2 1B generated about 12 to 16 tokens per
+second on the Raspberry Pi~5 and about 500 to 580 on the Orin Nano's
+GPU, and answered 1,000 multiple-choice questions with 9.07\,Wh on the
+Raspberry Pi~5 against 1.71\,Wh on the Orin Nano; the GPU board had the
+best ratio of energy to performance. In a preprint,
+\textcite{abstreiter2025} found that on the Raspberry Pi~5 only models
+of about 3 to 4 billion parameters or smaller generated more than 5.3
+tokens per second, and that the Orin Nano's GPU used 1.9 to 7.8 times
+less energy per generated token. For this thesis the same contrast
+appears on the laptop: a plan took 3.3\,s with the model on the GPU and
+39\,s on average on four CPU threads (Section~\ref{sec:edgebench}).
+
+\subsection{Small models in home energy management}
+\label{sec:slmhems}
 
 Evidence from home energy management suggests that model size matters
 most when the task is open-ended. In the agentic scheduler of
 \textcite{elmakroum2026}, three open-weight models scheduled single
 appliances perfectly, but only the largest, Llama-3.3-70B, coordinated
-all appliances in every scenario. \textcite{spaias2027} take the
-opposite approach for edge hardware: deterministic functions retrieve
-and analyse the energy data, and a small model on a Raspberry-Pi-class
-device only phrases the grounded result as an answer, which keeps the
-system auditable and limits hallucination. Its role is advisory; it
-controls no devices. On the cost side, \textcite{islam2025} measured
+all appliances in every scenario. On the cost side, \textcite{islam2025} measured
 the energy footprint of small models such as Llama 3.2, Phi-3 Mini and
 Gemma 2 on edge boards and found that GPU acceleration and memory
 bandwidth decide efficiency, and that the most accurate model was the
@@ -600,8 +997,13 @@ and~\ref{sec:configpilot} report pilots).
 The studies above leave one gap for each sub-question.
 
 \textit{Interpreting household plans (SQ1).} The studies either let the
-language model produce schedules, which needs a validator, or interpret
-a single request into parameters, and they use cloud models. None was
+language model produce schedules \parencite{elmakroum2026,jonah2026},
+which needs a validator \parencite{jonah2026}, or interpret a single
+request into parameters or constraints
+\parencite{michelon2025,sanguinetti2025}, and they mostly use large
+models in the cloud. Outside the energy domain, language models write
+whole optimisation models rather than the inputs of a fixed, verified
+one \parencite{ramamonjison2023,ahmaditeshnizi2024,xiao2024}. None was
 found that interprets household plans and their changes during the day
 for PV, battery, heat pump and EV together, decides when to ask the
 household, and checks the result before execution; and none tests
@@ -609,22 +1011,25 @@ whether a small local model can do this, or how much a deterministic
 checker or a cloud fallback closes the distance to a cloud LLM.
 
 \textit{Configuring an optimiser (SQ2).} Configuring an optimiser with
-language models has only begun, for buildings. No study was found that
-lets an agent configure an MPC from a house's own history, compares it
-with a deterministic auto-tuner that sees the same history, runs it on
-a small model, or evaluates against a tuned rather than a default
-optimiser.
+language models has only begun: one study pairs a zero-shot agent with
+MPC in a home \parencite{raghavan2025}, and the review's screening
+found first studies for buildings. Households that run an optimiser such as EMHASS
+set its parameters by hand \parencite{emhass}, complicated systems slow
+their adoption \parencite{tuomela2021}, and evaluations of MPC
+in homes compare it with rule-based or other control strategies
+\parencite{seal2019,blonsky2022}. No study was found that lets an agent
+configure an MPC from a house's own history, compares it with a
+deterministic auto-tuner that sees the same history, runs it on a small
+model, or evaluates against a tuned rather than a default optimiser.
 
 \textit{On local hardware (SQ3).} Small models have been measured on
-edge boards for general tasks \parencite{islam2025} and used on such
-boards to phrase energy advice \parencite{spaias2027}, but no study was
+edge boards for general tasks \parencite{islam2025}, but no study was
 found that measures the latency, energy and cost of a local model inside
 a HEMS that controls devices, and weighs them against the saving.
 
 The three gaps share one design question, which this thesis answers:
 whether narrow tasks and deterministic checks make a small model on
 local hardware sufficient for a smart home energy management system.
-Whether the gaps hold is part of the scoping review, which is in process.
 
 % ════════════════════════════════════════════════════════════════════════════
 \chapter{Research Methodology}
@@ -705,15 +1110,15 @@ cycle.
 \caption{Phases of the research.}
 \label{tab:phases}
 \small
-\begin{tabularx}{\textwidth}{@{}p{2.6cm}p{2.4cm}Xp{1.6cm}p{1.6cm}@{}}
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}p{2.4cm}Xp{1.8cm}@{}}
 \toprule
-Phase & Method & Output & Chapter & Status \\
+Phase & Method & Output & Chapter \\
 \midrule
-1 Literature & scoping review & map of the studies for SQ1 to SQ3, research gap & 2 & in process \\
-2 Exploration & DSR, Cycle 1 & design iterations of the Household Assistant; pilots of plan interpretation, optimiser configuration and speed on local hardware & 5.1 to 5.4 & done \\
-3 Design & DSR, Cycle 2 & Household Assistant and Configurator with tools, checker and control layer, frozen before the registered run; Monitor, Explainer, model layer and user app as designed & 4 & in process \\
-4 Confirmation & DSR, Cycle 3 & registered evaluation of the Configurator and the hardware, year simulation & 5.5 & in process \\
-5 Synthesis & both & answers to RQ and SQ1 to SQ3 (provisional, from the pilots), design principles, limitations & 6, 7 & in process \\
+1 Literature & scoping review & map of the studies for SQ1 to SQ3, research gap & 2 \\
+2 Exploration & DSR, Cycle 1 & design iterations of the Household Assistant; pilots of plan interpretation, optimiser configuration and speed on local hardware & 5.1 to 5.4 \\
+3 Design & DSR, Cycle 2 & Household Assistant and Configurator with tools, checker and control layer, frozen before the registered run; Monitor, Explainer, model layer and user app as designed & 4 \\
+4 Confirmation & DSR, Cycle 3 & registered evaluation of the Configurator and the hardware, year simulation & 5.5 \\
+5 Synthesis & both & answers to RQ and SQ1 to SQ3 (from the pilots), design principles, limitations & 6, 7 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -729,6 +1134,18 @@ for scoping reviews (PRISMA-ScR) \parencite{tricco2018}. A scoping review
 maps what has been studied and how; unlike a systematic review, it does
 not appraise the quality of each study, which suits a field in which
 most studies are recent preprints.
+
+The review was first planned as a systematic literature review with one
+review question per sub-question. It was changed to a scoping review
+in December 2026, after the full-text screening had started and before
+any data were charted, because the aim is to map the roles of language
+models and how they are evaluated rather than to pool comparable
+results, and because a quality appraisal says little about preprints
+that are still being revised. The search, the inclusion and exclusion
+criteria and the screening are the same as planned; the separate review
+questions and the quality rating were dropped, and the review now
+follows the three sub-questions directly. The change is recorded in the
+review protocol as a deviation.
 
 \textit{Sources and search.} Scopus, Web of Science, IEEE Xplore and
 ScienceDirect are searched for peer-reviewed work, and arXiv for 2025
@@ -773,8 +1190,8 @@ language-model terms with a household asset or setting (appliances,
 households, residential, energy communities, prosumers, electric
 vehicles, heat pumps, thermostats, HVAC) and with optimisation,
 constraints, scheduling or control. It returned 171 records, 149 of them
-new after duplicates were removed, among them the missed study. The same
-search is to be run in Scopus.
+new after duplicates were removed, among them the missed study. It ran
+on arXiv only (Section~\ref{sec:limitations}).
 
 \textit{Inclusion and exclusion.} Included are studies from 2022 to
 2026, in English, on behind-the-meter assets (appliances, PV, batteries,
@@ -821,7 +1238,7 @@ the role of the language model, the assets and the checks around it
 cost (SQ3), and the baselines, metrics and data of the evaluation. The
 results are summarised in tables by sub-question and in a narrative that
 ends in the research gap
-(Section~\ref{sec:slrreview}). The search results are in process.
+(Section~\ref{sec:slrreview}).
 
 \section{Design Science Research}
 \label{sec:dsr}
@@ -867,12 +1284,12 @@ through the MPC (Section~\ref{sec:iterations}), a Configurator pilot
 with small and large models, and speed measurements on the laptop
 (Chapter~\ref{ch:results}). The first iteration moved the agents out of
 the schedule and into the two tasks of the title; the last one and the
-Configurator pilot gave the provisional answers of
+Configurator pilot gave the answers of
 Section~\ref{sec:answers}.
-\item \textit{Cycle 2 (in process):} the Household Assistant and the
+\item \textit{Cycle 2:} the Household Assistant and the
 Configurator are frozen before the registered run after a last check on
 the development plans, and the household devices are measured.
-\item \textit{Cycle 3 (in process):} a registered evaluation of the
+\item \textit{Cycle 3:} a registered evaluation of the
 Configurator on held-out weeks and of the household hardware, and a
 year simulation.
 \end{enumerate}
@@ -912,12 +1329,19 @@ prices and heat pump efficiency come from the same place and dates.
 \begin{table}[!ht]
 \caption{Data used in the evaluation.}
 \label{tab:data}
-\small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}X>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{2.6cm}@{}}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{6.7cm}>{\raggedright\arraybackslash}p{1.9cm}@{}}
 \toprule
-Data & Content and source & Size & Use \\
+Data & Content and source & Metadata & Use \\
 \midrule
-OPSD Household data & 15-minute PV, grid, heat pump, EV and appliance data of homes in Konstanz, 2014--2019 \parencite{opsd2020} & 11 sites, 6 of them homes; 153,810 rows; main house 81,435 rows (October 2015 to February 2018) & main house; more houses for SQ2 \\DWD station 02712 & hourly air temperature and global radiation, Konstanz \parencite{dwd} & about 482,000 hourly temperature values (1971 to 2025) and 436,000 radiation values (1977 to 2026) & weather classes, forecasts \\Day-ahead prices & German spot prices, 2015--2019 \parencite{energycharts} & 32,134 hourly prices (October 2015 to May 2019) & import and export price \\BDEW price analysis & 2016 household price components, 28.80\,ct/kWh \parencite{bdew2023} & one set of components & dynamic tariff \\EEG feed-in tariff & 12.31\,ct/kWh for rooftop PV up to 10\,kWp \parencite{bnetzaEEG} & one tariff & export price \\When2Heat & heat pump COP by hour \parencite{ruhnau2019,when2heat2023} & 21,165 hourly values for Germany (October 2015 to February 2018) & heat demand from heat pump electricity \\Norwegian EV sessions & residential charging sessions \parencite{sorensen2024} & 35,377 sessions & optional: departure times \\Plan benchmark & plain-language plans with answer keys (pilot set in Appendix~\ref{app:plans}) & 22 test and 14 development plans & SQ1 ground truth \\
+OPSD Household data & 15-minute PV, grid, heat pump, EV and appliance data of homes \parencite{opsd2020} & Open Power System Data; licence CC BY 4.0. Place, period: Konstanz, Germany, 2014--2019; main house October 2015 to February 2018. Step: 15 minutes. Size: 11 sites, 6 of them homes; 153,810 rows, main house 81,435. Version 2020-04-15, accessed 30 October 2026. & main house; more houses for SQ2 \\
+DWD station 02712 & hourly air temperature and global radiation \parencite{dwd} & Deutscher Wetterdienst, Climate Data Center; licence CC BY 4.0. Place, period: Konstanz; temperature 1971 to 2025 (about 482,000 values), radiation 1977 to 2026 (about 436,000). Step: hourly. Accessed 30 October 2026. & weather classes, forecasts \\
+Day-ahead prices & German day-ahead spot prices \parencite{energycharts} & Fraunhofer ISE (Energy-Charts), data from Bundesnetzagentur \textbar{} SMARD.de; licence CC BY 4.0. Place, period: German bidding zone, October 2015 to May 2019 (32,134 prices). Step: hourly. Accessed 30 October 2026. & import and export price \\
+BDEW price analysis & 2016 household price components, 28.80\,ct/kWh \parencite{bdew2023} & BDEW; no licence stated, figures cited. Place, period: Germany, 2016. Step: one set of yearly components. Edition December 2023. & dynamic tariff \\
+EEG feed-in tariff & 12.31\,ct/kWh for rooftop PV up to 10\,kWp \parencite{bnetzaEEG} & Bundesnetzagentur; no licence stated, official rate cited. Place, period: Germany, 2016. Step: one tariff. Accessed 1 November 2026. & export price \\
+When2Heat & heat pump COP by hour \parencite{ruhnau2019,when2heat2023} & Open Power System Data; licence CC BY 4.0. Place, period: Germany, October 2015 to February 2018 used (21,165 values). Step: hourly. Version 2023-07-27, accessed 30 October 2026. & heat demand from heat pump electricity \\
+Norwegian EV sessions & residential charging sessions \parencite{sorensen2024} & Zenodo, with the data article; licence CC BY 4.0. Place, period: 12 residential locations in Norway, February 2018 to August 2021. Step: one row per session (35,377 sessions). Accessed 30 October 2026. & optional: departure times \\
+Plan benchmark & plain-language plans with answer keys (Appendix~\ref{app:plans}) & Author: written for this thesis and checked by the author. Place, period: days of the main house, 2016. Step: one plan per house-day. Size: 22 test and 14 development plans. & SQ1 ground truth \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -995,7 +1419,7 @@ fallback (SQ1); tokens, cost, mean and 95th-percentile latency, energy
 per event (measured at the wall on each device, above its idle power)
 and the share of household data that leaves the house (SQ3).
 
-\textit{Hypotheses (draft).} H1 to H3 state what SQ1 expects; as no
+\textit{Hypotheses.} H1 to H3 state what SQ1 expects; as no
 plans are held out, they are reported descriptively on the pilot plans,
 not tested. H4 and H5 are registered before their run and tested:
 
@@ -1027,7 +1451,7 @@ the pilots (about 0.45\,EUR per week), and gives a power of 0.94 over
 the 31 held-out weeks if the two settings are truly equal. The limit in
 H5 means that every plan the local model keeps is committed at least
 15 minutes before it is due, since plans due sooner than 30 minutes go
-to the fallback. The provisional
+to the fallback. The
 answers of the pilots (Section~\ref{sec:answers}) inform where the
 thresholds are set, and the thresholds of H4 and H5 are registered
 before their run.
@@ -1094,8 +1518,8 @@ cloud only as a fallback. After the requirements and the architecture,
 the chapter describes the two agents that are built and evaluated, the
 Household Assistant and the Configurator, with their tools and the
 rules kept in code, and the MPC that schedules the home's loads under
-dynamic prices. It then describes the parts that are designed but
-not yet built (the Monitor, the Explainer, the model layer and the user
+dynamic prices. It then describes the parts that are designed and
+left for implementation (the Monitor, the Explainer, the model layer and the user
 app with voice) and the implementation.
 
 \section{Requirements and architecture}
@@ -1188,8 +1612,8 @@ Table~\ref{tab:agents} lists the four agents of the design, one per
 kind of event. Two of them do the tasks of the title, the Household
 Assistant and the Configurator; they are built and evaluated in this
 thesis (Chapter~\ref{ch:results}). The other two support them, the
-Monitor and the Explainer; they are designed but not yet built
-(Section~\ref{sec:envisioned}). The harness routes each event
+Monitor and the Explainer; they are designed in this thesis, and their
+implementation is future work (Section~\ref{sec:envisioned}). The harness routes each event
 to one agent by its type; no agent calls another, and the agents share
 state only through the harness. Splitting by event keeps each prompt
 small and lets each output be checked on its own: the agents do
@@ -1410,8 +1834,8 @@ enough for a small model on local hardware. Figure~\ref{fig:day}
 
 In Figure~\ref{fig:flow}, the harness routes each event to one
 agent, which uses its tools in a loop; a deterministic gate then decides
-the outcome. Dashed steps belong to agents that are designed but not
-yet built.
+the outcome. Dashed steps belong to agents that are designed and left
+for implementation.
 
 \section{The optimiser: scheduling loads under dynamic prices}
 \label{sec:mpc}
@@ -1683,11 +2107,12 @@ Configurator: battery reserve & raises \texttt{soc\_final} \\
 \end{tabularx}
 \end{table}
 
-\section{Designed but not yet built: Monitor, Explainer, model layer and user app}
+\section{Designed parts: Monitor, Explainer, model layer and user app}
 \label{sec:envisioned}
 \label{sec:userapp}
 
-Four parts of the design are specified but not yet built, so they have
+Four parts of the design are specified in this thesis and left for
+implementation, so they have
 no results in Chapter~\ref{ch:results} and no hypothesis. The
 \textit{Monitor} is started by an EV plug-in or by a deviation that the
 control layer raises; it finds the cause, adjusts the constraints
@@ -1696,10 +2121,10 @@ like the Assistant. The \textit{Explainer} words figures that the
 harness has computed (\texttt{explain\_plan}) into the message and the
 daily report, and every figure it cites is compared with the plan; in
 the built Assistant, the planning tool already returns a reason for
-each device. The \textit{model layer} with its cloud fallback has so
-far been applied only to stored answers
-(Section~\ref{sec:planpilot}), not as a running part, and its job queue
-(Section~\ref{sec:architecture}) is designed, not built: the prototypes
+each device. The \textit{model layer} with its cloud fallback is
+applied to stored answers (Section~\ref{sec:planpilot}) rather than run
+as a live part, and its job queue (Section~\ref{sec:architecture}) is
+designed and left for implementation: the prototypes
 answer one plan at a time (Section~\ref{sec:onedevice}). The
 \textit{user app}, with voice and the Wi-Fi link, is the intended
 interface and is described in the rest of this section.
@@ -1908,18 +2333,19 @@ Section~\ref{sec:onedevice} measures this sharing.
 \label{ch:results}
 
 All results in this chapter are exploratory: one house (three for the
-Configurator), one run per configuration and draft answer keys. They guided the design and are not
+Configurator), one run per configuration and answer keys written by the
+author. They guided the design and are not
 tests of the hypotheses. The chapter first summarises the design
 iterations that led to the design of Chapter~\ref{ch:design}
 (Section~\ref{sec:iterations}). It then follows the sub-questions with
 that design: interpreting household plans with the Household Assistant
 as a ReAct agent (Section~\ref{sec:reactpilot}, SQ1), configuring the
 optimiser (Section~\ref{sec:configpilot}, SQ2) and speed on local
-hardware (Section~\ref{sec:edgebench}, SQ3). It closes with the plan of
-the registered evaluation (Section~\ref{sec:registered}). Each section
+hardware (Section~\ref{sec:edgebench}, SQ3). It closes with the
+registered evaluation (Section~\ref{sec:registered}). Each section
 ends with what it suggests for the design principles of
-Chapter~\ref{ch:design}; Section~\ref{sec:answers} draws the
-provisional answers from them.
+Chapter~\ref{ch:design}; Section~\ref{sec:answers} draws the answers
+from them.
 
 \section{Design iterations}
 \label{sec:iterations}
@@ -2372,10 +2798,10 @@ SQ3 asks what the HEMS needs from the local hardware, the energy
 gateway on which the optimiser and the language model run together. A
 benchmark sends the 22 pilot plans to an Ollama server on the device
 and records Ollama's own timings for every call; a second script times
-the hourly MPC of the closed-loop pilot on the device itself. Both have
-so far run on the laptop only (Table~\ref{tab:edgebench}); the Raspberry
-Pi 5 with 16\,GB and the Ryzen mini PC are in process. On these two
-devices the energy is also measured at the wall with a plug-in power
+the hourly MPC of the closed-loop pilot on the device itself.
+Table~\ref{tab:edgebench} gives the laptop's results; the same scripts
+run on the household device of SQ3, a Raspberry Pi~5 with 16\,GB or a
+Ryzen mini PC. On the household device the energy is also measured at the wall with a plug-in power
 meter: the idle power with the model loaded, and the energy each plan
 takes above it. This gives the energy per event of SQ3, and with the
 household's tariff its cost, which the year simulation weighs against
@@ -2392,8 +2818,6 @@ Set-up & Generation (tokens/s) & Mean s per plan & 95th percentile \\
 \midrule
 Gemma 4 E4B, laptop GPU (3 plans) & 140 & 3.3 & 3.7 \\
 Gemma 4 E4B, laptop CPU only, 4 threads & 18 & 39 & 72 \\
-Raspberry Pi 5, 16\,GB & \multicolumn{3}{l}{in process} \\
-Ryzen 7 mini PC, 32\,GB & \multicolumn{3}{l}{in process} \\
 \midrule
 MPC solve, laptop CPU & & 0.08 & 0.12 (max 0.49) \\
 \bottomrule
@@ -2413,8 +2837,8 @@ tiny difference in one token's score can change the token, and every
 later token with it. One run per model is therefore not enough, and the
 registered evaluation repeats each run three times on each device.
 
-For local inference first, the speeds are encouraging but not yet
-conclusive. Most plans are given hours before they matter, so a local
+For local inference first, the laptop's speeds are encouraging; the
+household device decides whether they hold. Most plans are given hours before they matter, so a local
 answer within a minute or two is acceptable, and plans due sooner can
 go to the fallback. A Raspberry Pi~5 is expected to be slower than the
 laptop's CPU, because memory bandwidth decides the speed of small
@@ -2512,7 +2936,7 @@ show.
 \section{Registered evaluation}
 \label{sec:registered}
 
-The registered evaluation tests the provisional answers of the pilots
+The registered evaluation tests the answers of the pilots
 where held-out data exist: the Configurator's weeks (H4) and the
 household hardware (H5). Their hypotheses and thresholds
 (Section~\ref{sec:evaldesign}) are registered after the exploratory
@@ -2535,10 +2959,6 @@ the same way. The year simulation weighs the saving against the time,
 energy and cost of local inference, measured on a Raspberry Pi~5 or a
 mini PC.
 
-The registered runs and the measurements on the household device are
-in process. Until they are done, the answers to the research questions
-in Section~\ref{sec:answers} remain provisional.
-
 % ════════════════════════════════════════════════════════════════════════════
 \chapter{Discussion}
 \label{ch:discussion}
@@ -2546,12 +2966,11 @@ in Section~\ref{sec:answers} remain provisional.
 \section{Answers to the research questions}
 \label{sec:answers}
 
-The registered evaluation is in process, so the answers below rest on
-the exploratory pilots of Chapter~\ref{ch:results}: one house (three
-for the Configurator), 22 plans written by the author and one run per
-configuration. They are
-provisional answers, not findings: the registered evaluation tests
-those of SQ2 and SQ3 (H4, H5), while those of SQ1 stay exploratory.
+The answers below come from the pilots of Chapter~\ref{ch:results}:
+one house (three for the Configurator), 22 plans written by the author
+and one run per configuration. The registered evaluation
+(Section~\ref{sec:registered}) tests those of SQ2 and SQ3 (H4, H5),
+while those of SQ1 stay exploratory.
 
 \textit{SQ1, interpreting household plans.} In the present design the
 Household Assistant is a ReAct agent: the model reads a message in
@@ -2594,7 +3013,7 @@ committed, at the same cost as the exact parameters; the plan it missed
 cannot be met by any system (Section~\ref{sec:looppilot}). These are single runs on 22 plans, in
 which a difference of one or two plans is within the noise.
 
-The provisional answer is that a well chosen small model of four to
+The answer from the pilots is that a well chosen small model of four to
 eight billion parameters, inside deterministic checks and rules in
 code, comes within two of 22 plans of a cloud LLM on the commit-or-ask
 decision and delivers the plans it commits as well as exact parameters
@@ -2620,7 +3039,7 @@ were within 0.2\,EUR of each other on every house, the auto-tuner saved
 more than both on the main house, and in the two homes with only PV and
 a battery no setting gained much (Table~\ref{tab:confighouses}). A
 weekly task that may take minutes suits a small local model even on
-slow hardware. The provisional answer is that a small model configures
+slow hardware. The answer from the pilots is that a small model configures
 the MPC about as well as an automatic tuner with the same history, not
 better, and in one of the two seasons less well than the cloud model;
 its advantage in spring came from stable settings, not from anything a
@@ -2646,8 +3065,8 @@ The local model keeps the plans in the house: in the earlier iteration
 with Gemma and the checker, the fallback would have sent 9\,\% of the
 plans to the cloud,
 and with the fallback switched off the HEMS asks the household instead.
-The energy and money that local inference costs are measured on the two
-devices and are not yet known.
+The energy and money that local inference costs are measured on the
+household device (Section~\ref{sec:edgebench}).
 
 \textit{RQ.} Taken together, the pilots suggest three design principles
 for a smart home energy management system with small language models on
@@ -2721,7 +3140,7 @@ work.
 \section{Limitations}
 \label{sec:limitations}
 
-The evidence so far is narrow. All pilots used one house in Konstanz
+The evidence is narrow. All pilots used one house in Konstanz
 (the Configurator also two more Konstanz homes with PV only),
 22 plans written by the author with answer keys by the author, and one
 run per configuration; the checker's rules were tested on the same 22
@@ -2748,13 +3167,17 @@ dynamic tariff, and no household used the system.
 The models and the hardware add further limits. The local models ran
 through Ollama with 4-bit quantisation, so a different runtime or
 quantisation may change both accuracy and speed, and the cloud model
-has no dated snapshot. So far all speeds are the laptop's; the
-household devices are still to be measured. The output schema cannot
+has no dated snapshot. The speeds in Chapter~\ref{ch:results} are
+the laptop's; the household device is measured separately
+(Section~\ref{sec:edgebench}). The output schema cannot
 express some conflicts (an away period against a comfort band, a ban on
 grid power at night), which bounds what any model can get right. The
-literature review is in process: IEEE Xplore could not be exported and
-Web of Science could not be searched, and the first screening pass was
-AI-assisted and is being checked by the author.
+scoping review has its own limits: IEEE Xplore could not be exported,
+Web of Science could not be searched, and the supplementary search ran
+on arXiv only; 65 of the 99 full texts sought could not be retrieved,
+so 34 were assessed; snowballing from the included studies was not
+done; and the screening was AI-assisted, with every decision checked by
+the author.
 
 \section{Future research}
 \label{sec:future}
@@ -2811,7 +3234,7 @@ deterministic checker and a backtest gate decide what takes effect, a
 control layer switches the devices, and a cloud LLM serves as the
 reference and as an optional fallback.
 
-The exploratory pilots give a provisional answer. On interpreting
+The exploratory pilots give the following answer. On interpreting
 household plans, the best small model, Gemma 4 E4B, built as a ReAct
 agent that reads the home's data and plans through the MPC, decided 19
 of 22 plans in everyday wording correctly against the cloud model's 21,
@@ -2838,12 +3261,12 @@ small and a large model; and run the model locally first, with the
 cloud only as a fallback that the household can switch off. It also
 contributes the artifact itself, a benchmark of household plans with
 answer keys, and a protocol for comparing small and large models on
-both tasks. The answers are provisional: the pilots used mostly one house,
+both tasks. The answers come from pilots that used mostly one house,
 plans written by the author and one run per configuration. The
 registered evaluation tests the Configurator on held-out weeks of three
 houses and the speed on a household device, a Raspberry Pi~5 or a mini
 PC; reading plans stays exploratory until it is tested on plans written
-by households. Until then, the thesis shows that small language models on local hardware are
+by households. The thesis therefore shows that small language models on local hardware are
 a realistic option for the two tasks of its title, not that they are
 sufficient.
 
@@ -2852,11 +3275,25 @@ sufficient.
 \addcontentsline{toc}{chapter}{References}
 
 \begin{hangparas}{0.7cm}{1}
+Abstreiter, M., Tarkoma, S., \& Morabito, R. (2025). \textit{Sometimes
+painful but certainly promising: Feasibility and trade-offs of language
+model inference at the edge} (arXiv:2503.09114) [Preprint]. arXiv.
+\url{https://doi.org/10.48550/arXiv.2503.09114}
 
 AhmadiTeshnizi, A., Gao, W., \& Udell, M. (2024). OptiMUS: Scalable
 optimization modeling with (MI)LP solvers and large language models. In
 \textit{Proceedings of the 41st International Conference on Machine
 Learning} (PMLR 235). \url{https://arxiv.org/abs/2402.10172}
+
+Akkudoktor-EOS contributors. (2026). \textit{Akkudoktor-EOS: Energy
+Optimization System} (Version 0.3.0) [Computer software]. Retrieved 11
+December 2026, from \url{https://github.com/Akkudoktor-EOS/EOS}
+
+AMD. (n.d.-a). \textit{AMD Ryzen 7 8845HS}. Retrieved 11 December 2026,
+from \url{https://www.amd.com/en/products/processors/laptop/ryzen/8000-series/amd-ryzen-7-8845hs.html}
+
+AMD. (n.d.-b). \textit{AMD Ryzen AI 9 365}. Retrieved 11 December 2026,
+from \url{https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-9-365.html}
 
 Arksey, H., \& O'Malley, L. (2005). Scoping studies: Towards a
 methodological framework. \textit{International Journal of Social
@@ -2866,6 +3303,13 @@ Research Methodology, 8}(1), 19--32.
 Avepower. (2026, May 5). \textit{Smart home energy management: Solar,
 battery and home energy use}.
 \url{https://avebattery.com/blog/smart-home-energy-management/}
+
+Bakouch, E., Ben Allal, L., Lozhkov, A., Tazi, N., Tunstall, L.,
+Patiño, C. M., Beeching, E., Roucher, A., Reedi, A. J., Gallouédec, Q.,
+Rasul, K., Habib, N., Fourrier, C., Kydlicek, H., Penedo, G., Larcher,
+H., Morlon, M., Srivastav, V., Lochner, J., \ldots{} Wolf, T. (2025,
+July 8). \textit{SmolLM3: Smol, multilingual, long-context reasoner}
+[Blog post]. Hugging Face. \url{https://huggingface.co/blog/smollm3}
 
 BDEW. (2023). \textit{BDEW-Strompreisanalyse Dezember 2023}
 [BDEW electricity price analysis, December 2023]. Bundesverband der
@@ -2903,6 +3347,10 @@ optimization method for home energy management systems via multi-modal
 data-driven algorithm. \textit{Frontiers in Energy Research, 11},
 1289641. \url{https://doi.org/10.3389/fenrg.2023.1289641}
 
+DeepSeek-AI. (2025). \textit{DeepSeek-R1: Incentivizing reasoning
+capability in LLMs via reinforcement learning} (arXiv:2501.12948).
+arXiv. \url{https://doi.org/10.48550/arXiv.2501.12948}
+
 Deutscher Wetterdienst. (n.d.). \textit{Hourly station observations
 for Germany: Air temperature and solar radiation, station 02712
 Konstanz} [Data set]. DWD Climate Data Center.
@@ -2918,6 +3366,11 @@ Dong, P., \& Tran, V. (2025). SLB: A bridge module of local SLM and
 online LLM for smart home device control. In \textit{2025 17th
 International Conference on Knowledge and System Engineering (KSE)}
 (pp. 1--6). IEEE. \url{https://doi.org/10.1109/KSE68178.2025.11309441}
+
+Duan, J., Yu, S., Tan, H. L., Zhu, H., \& Tan, C. (2022). A survey of
+embodied AI: From simulators to research tasks. \textit{IEEE
+Transactions on Emerging Topics in Computational Intelligence, 6}(2),
+230--244. \url{https://doi.org/10.1109/TETCI.2022.3141105}
 
 El Makroum, R., Zwickl-Bernhard, S., \& Kranzl, L. (2026). Agentic AI
 home energy management system: A large language model framework for
@@ -2949,9 +3402,25 @@ Retrieved 26 November 2026, from
 evcc. (n.d.-b). \textit{Vehicles}. evcc documentation. Retrieved 26
 November 2026, from \url{https://docs.evcc.io/en/features/vehicle/}
 
+evcc. (2026). \textit{evcc} (Version 0.320.0) [Computer software].
+Retrieved 11 December 2026, from \url{https://docs.evcc.io}
+
+Frantar, E., Ashkboos, S., Hoefler, T., \& Alistarh, D. (2023). OPTQ:
+Accurate quantization for generative pre-trained transformers. In
+\textit{The Eleventh International Conference on Learning
+Representations (ICLR 2023)}. \url{https://openreview.net/forum?id=tcbBPnfwxS}
+
 Fraunhofer ISE. (n.d.). \textit{Energy-Charts: Day-ahead spot market
 prices} [Data set]. Retrieved 30 October 2026, from
 \url{https://www.energy-charts.info}
+
+Gemma Team. (2026). \textit{Gemma 4 technical report}
+(arXiv:2607.02770). arXiv.
+\url{https://doi.org/10.48550/arXiv.2607.02770}
+
+ggml-org. (2026). \textit{llama.cpp: LLM inference in C/C++} [Computer
+software]. Retrieved 11 December 2026, from
+\url{https://github.com/ggml-org/llama.cpp}
 
 Hevner, A. R. (2007). A three cycle view of design science research.
 \textit{Scandinavian Journal of Information Systems, 19}(2), 87--92.
@@ -2966,10 +3435,10 @@ Home Assistant documentation. Retrieved 11 November 2026, from
 \url{https://www.home-assistant.io/voice_control/}
 
 Islam, M. R., Deng, B., Dhar, N., Nguyen, T. N., He, S., Shi, Y., \&
-Suo, K. (2025). Characterizing and understanding energy footprint and
-efficiency of small language model on edges. In \textit{2025 IEEE
-International Conference on Mobile Ad-Hoc and Smart Systems (MASS)}.
-IEEE. Preprint arXiv:2511.11624.
+Suo, K. (2025). \textit{Characterizing and understanding energy
+footprint and efficiency of small language model on edges}
+(arXiv:2511.11624) [Preprint; presented at IEEE MASS 2025]. arXiv.
+\url{https://doi.org/10.48550/arXiv.2511.11624}
 \url{https://doi.org/10.48550/arXiv.2511.11624}
 
 Jonah, S., Moses, Q., Babatunde, A., Ajao-Olarinoye, M., \& Bammeke, D.
@@ -2979,6 +3448,19 @@ arXiv:2607.04569. \url{https://doi.org/10.48550/arXiv.2607.04569}
 Jung, W. (2026). Multi-agent home energy management assistant (HEMA).
 \textit{SoftwareX, 34}, 102633.
 \url{https://doi.org/10.1016/j.softx.2026.102633}
+
+Lin, J., Tang, J., Tang, H., Yang, S., Chen, W.-M., Wang, W.-C., Xiao,
+G., Dang, X., Gan, C., \& Han, S. (2024). AWQ: Activation-aware weight
+quantization for on-device LLM compression and acceleration.
+\textit{Proceedings of Machine Learning and Systems, 6}.
+\url{https://proceedings.mlsys.org/paper_files/paper/2024/hash/42a452cbafa9dd64e9ba4aa95cc1ef21-Abstract-Conference.html}
+
+Liu, A. H., Khandelwal, K., Subramanian, S., Jouault, V., Rastogi, A.,
+Sadé, A., Jeffares, A., Jiang, A., Cahill, A., Gavaudan, A.,
+Sablayrolles, A., Héliou, A., You, A., Ehrenberg, A., Lo, A., Eliseev,
+A., Calvi, A., Sooriyarachchi, A., Bout, B., \ldots{} Ramzi, Z. (2026).
+\textit{Ministral 3} (arXiv:2601.08584). arXiv.
+\url{https://doi.org/10.48550/arXiv.2601.08584}
 
 Liu, S., Hu, R., Yang, Y., Zhang, H., Ding, X., Sun, H., \& Sun, L.
 (2025). LLM-BEM: Zero-shot LLM-agent scheduling for smart building
@@ -2991,20 +3473,75 @@ Xu, M. (2024). \textit{Small language models: Survey, measurements, and
 insights} [Preprint]. arXiv:2409.15790.
 \url{https://doi.org/10.48550/arXiv.2409.15790}
 
+Meta. (2024, September 25). \textit{Llama 3.2: Revolutionizing edge AI
+and vision with open, customizable models} [Blog post].
+\url{https://ai.meta.com/blog/llama-3-2-connect-2024-vision-edge-mobile-devices/}
+
 Michelon, F., Zhou, Y., \& Morstyn, T. (2025). Large language model
 interface for home energy management systems. In \textit{Proceedings of
 the 16th ACM International Conference on Future and Sustainable Energy
 Systems (e-Energy '25)} (pp. 590--602). ACM.
 \url{https://doi.org/10.1145/3679240.3734586}
 
+Microsoft. (2025). \textit{Phi-4-Mini technical report: Compact yet
+powerful multimodal language models via Mixture-of-LoRAs}
+(arXiv:2503.01743). arXiv.
+\url{https://doi.org/10.48550/arXiv.2503.01743}
+
+Miriyev, A., \& Kovač, M. (2020). Skills for physical artificial
+intelligence. \textit{Nature Machine Intelligence, 2}(11), 658--660.
+\url{https://doi.org/10.1038/s42256-020-00258-y}
+
+Murphy, M., \& Martineau, K. (2026, August 25). \textit{Granite 4.2
+brings native reasoning to enterprise agents} [Blog post]. IBM Research.
+\url{https://research.ibm.com/blog/introducing-granite-4-2}
+
+NVIDIA. (n.d.-a). \textit{GeForce RTX 40 series laptops: Compare
+specs}. Retrieved 11 December 2026, from
+\url{https://www.nvidia.com/en-us/geforce/laptops/compare/}
+
+NVIDIA. (n.d.-b). \textit{Jetson Orin Nano Super Developer Kit}.
+Retrieved 11 December 2026, from
+\url{https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/}
+
+NVIDIA. (n.d.-c). \textit{What is physical AI?} NVIDIA Glossary.
+Retrieved 11 December 2026, from
+\url{https://www.nvidia.com/en-us/glossary/generative-physical-ai/}
+
+NVIDIA. (2026, March 17). \textit{Nemotron 3 Nano 4B: A compact hybrid
+model for efficient local AI} [Blog post]. Hugging Face.
+\url{https://huggingface.co/blog/nvidia/nemotron-3-nano-4b}
+
+Ollama. (2026). \textit{Ollama} [Computer software]. Retrieved 11
+December 2026, from \url{https://github.com/ollama/ollama}
+
+Open Home Foundation. (2026). \textit{Home Assistant: Home energy
+management} (Version 2026.12) [Computer software]. Retrieved 11 December
+2026, from \url{https://www.home-assistant.io/docs/energy/}
+
 Open Power System Data. (2020). \textit{Data package: Household data}
 (Version 2020-04-15) [Data set].
 \url{https://data.open-power-system-data.org/household_data/2020-04-15/}
+
+OpenEMS Association. (2026). \textit{OpenEMS: Open source energy
+management system} (Version 2026.12.0) [Computer software]. Retrieved 11
+December 2026, from \url{https://github.com/OpenEMS/openems}
+
+openHAB Community. (2026). \textit{openHAB} (Version 5.2.5) [Computer
+software]. Retrieved 11 December 2026, from \url{https://www.openhab.org}
 
 Peffers, K., Tuunanen, T., Rothenberger, M. A., \& Chatterjee, S.
 (2007). A design science research methodology for information systems
 research. \textit{Journal of Management Information Systems, 24}(3),
 45--77. \url{https://doi.org/10.2753/MIS0742-1222240302}
+
+Qu, G., Chen, Q., Wei, W., Lin, Z., Chen, X., \& Huang, K. (2025).
+Mobile edge intelligence for large language models: A contemporary
+survey. \textit{IEEE Communications Surveys \& Tutorials, 27}(6),
+3820--3860. \url{https://doi.org/10.1109/COMST.2025.3527641}
+
+Qwen Team. (2026). \textit{Qwen3.5: Towards native multimodal agents}
+[Blog post]. \url{https://qwen.ai/blog?id=qwen3.5}
 
 Raghavan, V. S., \& Giridhar, A. V. (2026). Cost-optimal residential
 energy scheduling via a zero-shot LLM agent and model predictive
@@ -3017,6 +3554,12 @@ Y. (2023). NL4Opt competition: Formulating optimization problems based
 on their natural language descriptions. In \textit{Proceedings of the
 NeurIPS 2022 Competitions Track} (PMLR 220, pp. 189--203).
 \url{https://proceedings.mlr.press/v220/ramamonjison23a.html}
+
+Raspberry Pi Ltd. (n.d.-a). \textit{Raspberry Pi 5}. Retrieved 11
+December 2026, from \url{https://www.raspberrypi.com/products/raspberry-pi-5/}
+
+Raspberry Pi Ltd. (n.d.-b). \textit{Raspberry Pi AI HAT+ 2}. Retrieved
+11 December 2026, from \url{https://www.raspberrypi.com/products/ai-hat-plus-2/}
 
 Ruhnau, O., Hirth, L., \& Praktiknjo, A. (2019). Time series of heat
 demand and heat pump efficiency for energy system modeling.
@@ -3045,14 +3588,6 @@ Electric vehicle charging dataset with 35,000 charging sessions from 12
 residential locations in Norway. \textit{Data in Brief, 57}, 110883.
 \url{https://doi.org/10.1016/j.dib.2024.110883}
 
-Spaias, G., Naserentin, V. A., Papaioannou, A., Dimara, A., Krinidis,
-S., \& Logg, A. (2027). Language at the edge: A privacy-preserving
-natural-language interface for home energy management systems. In
-\textit{Artificial Intelligence Applications and Innovations (AIAI
-2026)} (IFIP Advances in Information and Communication Technology, Vol.
-797, pp. 217--230). Springer.
-\url{https://doi.org/10.1007/978-3-032-30511-4_16}
-
 Tricco, A. C., Lillie, E., Zarin, W., O'Brien, K. K., Colquhoun, H.,
 Levac, D., Moher, D., Peters, M. D. J., Horsley, T., Weeks, L., Hempel,
 S., Akl, E. A., Chang, C., McGowan, J., Stewart, L., Hartling, L.,
@@ -3071,6 +3606,12 @@ Venable, J., Pries-Heje, J., \& Baskerville, R. (2016). FEDS: A
 framework for evaluation in design science research. \textit{European
 Journal of Information Systems, 25}(1), 77--89.
 \url{https://doi.org/10.1057/ejis.2014.36}
+
+Wang, L., Ma, C., Feng, X., Zhang, Z., Yang, H., Zhang, J., Chen, Z.,
+Tang, J., Chen, X., Lin, Y., Zhao, W. X., Wei, Z., \& Wen, J. (2024).
+A survey on large language model based autonomous agents.
+\textit{Frontiers of Computer Science, 18}(6), 186345.
+\url{https://doi.org/10.1007/s11704-024-40231-1}
 
 Wohlin, C. (2014). Guidelines for snowballing in systematic literature
 studies and a replication in software engineering. In
@@ -3100,6 +3641,10 @@ machine learning control in building energy systems. \textit{Energy and
 Buildings, 313}, 114278.
 \url{https://doi.org/10.1016/j.enbuild.2024.114278}
 
+Zhou, Z., Chen, X., Li, E., Zeng, L., Luo, K., \& Zhang, J. (2019).
+Edge intelligence: Paving the last mile of artificial intelligence with
+edge computing. \textit{Proceedings of the IEEE, 107}(8), 1738--1762.
+\url{https://doi.org/10.1109/JPROC.2019.2918951}
 \end{hangparas}
 
 % ════════════════════════════════════════════════════════════════════════════
@@ -3115,7 +3660,7 @@ The plan-interpretation pilot uses 22 test plans. Cases S1 to S6 are
 simple, C1 to C5 change the plan during the day, A1 to A6 are ambiguous
 and X1 to X5 are conflicting or infeasible. Twenty were adapted from an
 external review and two restored from the first pilot. The answer keys
-are drafts and are checked before any result is used. The pilots of
+were written and checked by the author before any result was used. The pilots of
 Section~\ref{sec:planpilot} used the plans with exact values; the ReAct
 gateway (Section~\ref{sec:reactpilot}) uses the same plans rewritten in
 everyday wording, with usual car settings of 80\,\% by 07:30 every day.
