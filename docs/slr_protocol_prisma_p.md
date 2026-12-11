@@ -1,4 +1,6 @@
-# SLR protocol (PRISMA-P 2015 structure), draft for the author's confirmation
+# Scoping review protocol (PRISMA-P 2015 structure; reported with PRISMA-ScR since 11 Dec 2026)
+
+**Amendment 11 Dec 2026 (author's decision):** the review is a *scoping review* (Arksey & O'Malley, 2005; PRISMA-ScR, Tricco et al., 2018), no longer a systematic literature review. The review questions LQ1-LQ3 are dropped; the review follows the thesis sub-questions SQ1-SQ3 directly (old LQ1 = SQ1, LQ2 = SQ2, LQ3 = SQ3, so earlier entries that say LQ1-LQ3 map one to one). The study quality rating is dropped, as scoping reviews chart evidence without appraising it. Search, criteria and screening are unchanged.
 
 Phase 1 output of the ARS `deep-research` `systematic-review` mode, 24 November 2026. Built from
 `docs/protocol_home_gateway.md` section 13 and thesis Sections 2.1 (`sec:slrreview`) and 3.x (`sec:slr`) of
@@ -8,7 +10,7 @@ Phase 2; items marked **DEVIATION** must be reported as deviations in the review
 ## Administrative information
 
 - **Title:** Language models for interpreting household plans and configuring optimisers in home energy management,
-  and their use on local hardware: a systematic literature review (protocol).
+  and their use on local hardware: a scoping review (protocol).
 - **Registration:** none so far. **DECIDE:** register this protocol on OSF (Generalized Systematic Review
   Registration form) before the author's screening check is finished. Kitchenham and Charters (2007) do not require
   registration; PRISMA 2020 item 24 asks the review to say whether it was registered.
@@ -225,3 +227,4 @@ Verdict: **REVISE** before Phase 2. No issue blocks the review; four are major.
 | 25 Nov 2026 | Selection (full text) | Full-text protocol confirmed as v1.0 by the author (boundary cases, six seed studies, two Claude Sonnet 5.5 reviewers plus a Sonnet adjudicator; the author checks every include and a sample of exclusions). The 99 title/abstract includes loaded into sr-screener as the author's decisions (`prototypes/slr/fulltext/sr_work`, `id_map.csv`); 34 PDFs matched, 65 not yet retrieved | before any full text is screened |
 | 25 Nov 2026 | Selection (full text) | First full-text run on the 34 retrieved reports: two blinded Claude Sonnet 5.5 reviewers, one disagreement (R0219) adjudicated; 26 include, 8 exclude (E1 3, E2 4, E4 1); agreement 0.97, kappa 0.92. Reviewers read text extracted with poppler `pdftotext` (page markers added), because their PDF reader refused the files as "password-protected" although none is encrypted; figures are not visible to them. Decisions in `prototypes/slr/fulltext/ft_review_sheet.csv` for the author's check | AI decisions are decision support; the author checks every include and the exclusions |
 | 25 Nov 2026 | Selection (full text) | S0033 kept as LQ3 background by the author, overriding the reviewers' E1 (`prototypes/slr/fulltext/ft_overrides.csv`); full text now 27 include, 7 exclude | same treatment as at title/abstract stage: on-device model that defers to a cloud model, evidence for LQ3 |
+| 11 Dec 2026 | whole | Systematic literature review renamed a scoping review (Arksey & O'Malley, 2005; PRISMA-ScR); LQ1-LQ3 replaced by the sub-questions SQ1-SQ3 (one to one); quality rating dropped | author's decision: one set of questions is clearer for readers, and a scoping review fits a young field of mostly recent preprints |

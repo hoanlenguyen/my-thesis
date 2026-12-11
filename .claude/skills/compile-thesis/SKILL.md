@@ -18,19 +18,23 @@ edit `gateway_thesis.tex` by hand.
    ```bash
    tasklist | grep -i 'xelatex\|latexmk\|perl\|xdvipdfmx'    # must print nothing
    ```
-3. Delete the aux files and compile (XeLaTeX is required by `fontspec`; `.latexmkrc` sets `pdf_mode = 5`):
+3. Compile (XeLaTeX is required by `fontspec`; `.latexmkrc` sets `pdf_mode = 5`). **Keep `gateway_thesis.aux`,
+   `.toc` and `.out`**: they hold the section, figure and table numbers, so every pass, including the first,
+   prints numbers instead of "??". Delete only latexmk's bookkeeping files:
    ```bash
-   rm -f gateway_thesis.aux gateway_thesis.fdb_latexmk gateway_thesis.fls gateway_thesis.log gateway_thesis.out \
-         gateway_thesis.toc gateway_thesis.xdv gateway_thesis.lof gateway_thesis.lot
+   rm -f gateway_thesis.fdb_latexmk gateway_thesis.fls gateway_thesis.xdv
    export PATH=/c/texlive/2026/bin/windows:$PATH
    latexmk -xelatex -interaction=nonstopmode gateway_thesis > /dev/null 2>&1; echo rc=$?
    ```
-   Run it in the background if it may take over two minutes.
+   Only if the build fails with an error in the `.aux` (a corrupted file from two builds at once), delete all
+   `gateway_thesis` aux files (`.aux .toc .out .lof .lot .log`) and compile again. Run it in the background if it
+   may take over two minutes.
 4. Check the log; all of these should be empty or explained:
    ```bash
    grep -c '^!' gateway_thesis.log                        # errors
    grep -E 'undefined|Overfull|tabularx Warning' gateway_thesis.log
    pdfinfo gateway_thesis.pdf | grep Pages
+   pdftotext gateway_thesis.pdf - | grep -c '??'          # must be 0: no unresolved Section/Figure/Table numbers
    ```
    `'!h' float specifier changed to '!ht'` warnings are harmless.
 5. Find the page of the edited part and render it (poppler's `pdftotext` / `pdftoppm` are on the PATH):

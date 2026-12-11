@@ -340,9 +340,9 @@ error, tariff with and without a power charge, charging losses.
 | Plan writers not found in time | start recruiting in week 3; fall back to the author plus a second person, stated as a limitation |
 | Scope | Home Assistant replay optional; community coordination stays future work |
 
-## 13. Systematic literature review
+## 13. Scoping review (a systematic literature review until 11 Dec 2026)
 
-Guidelines: Kitchenham and Charters (2007), with backward and forward snowballing (Wohlin, 2014).
+**Amendment 11 Dec 2026 (author's decision):** a scoping review following Arksey and O'Malley (2005), reported with PRISMA-ScR (Tricco et al., 2018), with backward and forward snowballing (Wohlin, 2014). LQ1-LQ3 are dropped; the review follows SQ1-SQ3 (old LQ1 = SQ1, LQ2 = SQ2, LQ3 = SQ3). No quality rating. Earlier guidelines: Kitchenham and Charters (2007).
 
 **Sources (revised 11 November 2026 for the SLM framing):** Scopus, Web of Science Core Collection, IEEE Xplore and
 ScienceDirect (peer-reviewed); arXiv for 2025-2026 preprints, which the databases index poorly; Google Scholar only

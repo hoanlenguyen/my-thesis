@@ -46,8 +46,8 @@ and cost money for every call. This
 thesis asks how small language models on a home energy gateway can
 reliably interpret household plans and configure an optimiser.
 
-The work combines a systematic literature review with Design Science
-Research. The artifact is a home energy management system (HEMS) on the energy gateway in which a local small model
+The work combines a scoping review of the literature with Design
+Science Research. The artifact is a home energy management system (HEMS) on the energy gateway in which a local small model
 has only the two tasks of the title: an assistant turns plans into
 constraints or asks the household, and a configurator chooses the MPC's
 settings each week. The MPC schedules, a deterministic checker and a
@@ -81,7 +81,7 @@ tests on a Raspberry Pi~5 or a mini PC are in process.
 \vspace{4pt}
 smart home energy management, energy gateway, small language model, large
 language model, edge computing, multi-agent system, model predictive
-control, plan interpretation, systematic literature review, Design
+control, plan interpretation, scoping review, Design
 Science Research
 
 \vspace{12pt}
@@ -144,7 +144,6 @@ Hoan Le
 \item[PV] Photovoltaic (rooftop solar panels)
 \item[ReAct] Reasoning and Acting
 \item[SLM] Small Language Model
-\item[SLR] Systematic Literature Review
 \item[SoC] State of Charge (of a battery)
 \item[SQ] Sub-question
 \item[VPN] Virtual Private Network
@@ -188,12 +187,15 @@ Figure~\ref{fig:homesystem} shows such a system.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{attachments/gateway/home_energy_system.png}
-\caption{A home energy system and its controller, with the components
-named by \textcite{avepower2026}. Power meets at the distribution board
-and does not pass through the energy management controller (the home
-energy gateway), which only measures and sends setpoints.}
+\caption{A home energy system and its controller.}
 \label{fig:homesystem}
 \end{figure}
+
+The components and their names follow \textcite{avepower2026}.
+Power from the generators, the battery, the grid and the loads meets at
+the distribution board, the home's AC bus, and does not pass through
+the energy management controller, here called the home energy gateway,
+which only reads measurements and sends setpoints to the devices.
 
 Three problems limit what today's home energy management systems
 achieve.
@@ -292,21 +294,21 @@ whether they do is what this thesis tests.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{attachments/gateway/home_energy_system_slm.png}
-\caption{The home energy system of Figure~\ref{fig:homesystem} with
-what this thesis adds. The home energy gateway, the energy management
-controller, is one Raspberry Pi~5 or mini PC that runs EMHASS as the
-MPC and a small language model side by side
-(Sections~\ref{sec:implementation} and~\ref{sec:onedevice}). The model
-interprets the household's plans and configures the optimiser; EMHASS
-schedules the devices; the harness, the checker, the control layer and
-the fallback rules keep the schedule within the household's
-requirements and the devices' limits. The household reaches the gateway
-through an app, over the home Wi-Fi or, away from home, through an
-encrypted VPN; the internet supplies prices,
-forecasts and model updates, and a cloud LLM is only an optional
-fallback.}
+\caption{The home energy system with the additions of this thesis.}
 \label{fig:slmsystem}
 \end{figure}
+
+In Figure~\ref{fig:slmsystem}, the home energy gateway is one
+Raspberry Pi~5 or mini PC that runs EMHASS as the MPC and a small
+language model side by side (Sections~\ref{sec:implementation}
+and~\ref{sec:onedevice}). The model interprets the household's plans
+and configures the optimiser, and EMHASS schedules the devices; the
+harness, the checker, the control layer and the fallback rules keep the
+schedule within the household's requirements and the devices' limits.
+The household reaches the gateway through an app, over the home Wi-Fi
+or, away from home, through an encrypted VPN. The internet supplies
+prices, forecasts and model updates, and a cloud LLM is only an
+optional fallback.
 
 \section{Research questions}
 \label{sec:rq}
@@ -348,9 +350,9 @@ research (Section~\ref{sec:future}).
 \section{Research approach, scope and structure}
 \label{sec:approach}
 
-The thesis combines a systematic literature review (SLR)
-\parencite{kitchenham2007} with Design Science Research (DSR)
-\parencite{hevner2004,peffers2007}. The SLR establishes what is known
+The thesis combines a scoping review of the literature
+\parencite{arksey2005} with Design Science Research (DSR)
+\parencite{hevner2004,peffers2007}. The scoping review maps what is known
 about language models in home energy management and forms the rigor
 cycle of the DSR \parencite{hevner2007}; the DSR designs, builds,
 demonstrates and evaluates the HEMS, with design
@@ -395,47 +397,37 @@ concludes.
 \chapter{Literature Review}
 \label{ch:lit}
 
-This chapter starts with the systematic literature review (SLR), which
-is in process, and then summarises the studies already read in the order
+This chapter starts with the scoping review, which is in process, and
+then summarises the studies already read in the order
 of the thesis title: the optimisation and safe control that a smart
 home energy management system relies on (Section~\ref{sec:lithems}),
 language models that interpret household plans and configure an
-optimiser (Section~\ref{sec:litlm}, LQ1 and LQ2), and small language
-models on local hardware (Section~\ref{sec:llmslm}, LQ3). The research
+optimiser (Section~\ref{sec:litlm}, SQ1 and SQ2), and small language
+models on local hardware (Section~\ref{sec:llmslm}, SQ3). The research
 gap closes the chapter with one gap for each sub-question.
 
-\section{Systematic literature review}
+\section{Scoping review}
 \label{sec:slrreview}
 
-The SLR asks what is known about the three parts of the research
-question (Section~\ref{sec:rq}). Each review question (LQ) mirrors one
-sub-question:
-
-\begin{description}[leftmargin=1.4cm, style=sameline, font=\normalfont\bfseries]
-\item[LQ1] \textit{Interpreting household plans (SQ1).} How do language
-models turn what a household says into inputs for energy management,
-and what makes their outputs reliable?
-\item[LQ2] \textit{Configuring an optimiser (SQ2).} How are language
-models used to set up an optimiser or controller in home or building
-energy management, and what are they compared with?
-\item[LQ3] \textit{On local hardware (SQ3).} Which language models run on
-local hardware for energy or smart-home tasks, and how do they compare
-with cloud models?
-\end{description}
-
-Under LQ1 the review includes models that schedule the loads themselves
-and records the checks, clarifications and fallbacks that make the
-outputs reliable; under LQ2 it includes MPC and other controllers; and
-under LQ3 it compares accuracy, latency, energy, cost and privacy. For
-every study the review also records how it was evaluated (baselines,
-metrics and data), which informs the evaluation design of this thesis.
+The scoping review maps what is known about the three parts of the
+research question (Section~\ref{sec:rq}), following the three
+sub-questions. For SQ1 it covers language models that turn what a
+household says into inputs for energy management, including models that
+schedule the loads themselves, and the checks, clarifications and
+fallbacks that make their outputs reliable. For SQ2 it covers language
+models that set up an optimiser or controller in home or building energy
+management, MPC included. For SQ3 it compares language models that run
+on local hardware with cloud models on accuracy, latency, energy, cost
+and privacy. For every study the review also records how it was
+evaluated (baselines, metrics and data), which informs the evaluation
+design of this thesis.
 
 The protocol (databases, search string, inclusion and exclusion
 criteria) is described in Section~\ref{sec:slr}. Table~\ref{tab:slrstages}
 lists its stages.
 
 \begin{table}[htbp]
-\caption{Stages of the systematic literature review.}
+\caption{Stages of the scoping review.}
 \label{tab:slrstages}
 \small
 \begin{tabularx}{\textwidth}{@{}p{2.3cm}XX@{}}
@@ -447,7 +439,7 @@ Identification & database search (Scopus, ScienceDirect, arXiv; 11 November 2026
 Screening & titles and abstracts against the inclusion criteria & screened: database search 88 include, 641 exclude; supplementary search 11 include, 138 exclude \\
 Eligibility & full texts against the inclusion criteria & 99 reports sought; 34 assessed so far: 27 include, 7 exclude (setting 2, role of the language model 4, no evaluation 1); 65 still being retrieved \\
 Snowballing & backward and forward from the included studies & in process \\
-Included & data extraction for LQ1--LQ3 & in process \\
+Included & data charting for SQ1 to SQ3 & in process \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -514,8 +506,8 @@ envelope around the language-model agents.
 \label{sec:litlm}
 
 Language models are used in smart home energy management in three
-roles: interpreting plans and scheduling loads, which LQ1 covers, and
-configuring an optimiser, which LQ2 covers. \textit{Interpreting
+roles: interpreting plans and scheduling loads, which relate to SQ1,
+and configuring an optimiser, which relates to SQ2. \textit{Interpreting
 plans}, they translate what a household says into the inputs of an
 optimiser. \textcite{michelon2025} combine ReAct with few-shot
 prompting to extract the parameters a HEMS needs and report an average
@@ -557,7 +549,7 @@ model and lets the agent set only its constraints and parameters.
 \section{Small language models on local hardware}
 \label{sec:llmslm}
 
-This section covers LQ3. The studies above mostly use frontier models:
+This section relates to SQ3. The studies above mostly use frontier models:
 the largest and most
 capable language models of the time, served by their providers through a
 cloud API. A small language model (SLM) is one compact enough to run on
@@ -632,14 +624,14 @@ a HEMS that controls devices, and weighs them against the saving.
 The three gaps share one design question, which this thesis answers:
 whether narrow tasks and deterministic checks make a small model on
 local hardware sufficient for a smart home energy management system.
-Whether the gaps hold is part of the SLR, which is in process.
+Whether the gaps hold is part of the scoping review, which is in process.
 
 % ════════════════════════════════════════════════════════════════════════════
 \chapter{Research Methodology}
 \label{ch:method}
 
-The thesis combines two methods: a systematic literature review (SLR)
-and Design Science Research (DSR). The SLR establishes what is known
+The thesis combines two methods: a scoping review of the literature
+and Design Science Research (DSR). The scoping review maps what is known
 about language models in smart home energy management; DSR builds and
 evaluates the artifact that answers the research question: a smart home
 energy management system whose small language models run on local
@@ -654,10 +646,11 @@ data, the evaluation design and the threats to validity.
 \section{Research design}
 \label{sec:design}
 
-The two methods answer different kinds of question. The review questions
-LQ1 to LQ3 (Section~\ref{sec:slrreview}) ask what others have built and
-how they evaluated it; an SLR answers them in a traceable and repeatable
-way \parencite{kitchenham2007}. The research question and SQ1 to SQ3
+The two methods answer different kinds of question. The scoping review
+(Section~\ref{sec:slrreview}) asks what others have built for the three
+sub-questions and how they evaluated it; it maps a young field in a
+traceable and repeatable way without judging the quality of each study
+\parencite{arksey2005,tricco2018}. The research question and SQ1 to SQ3
 ask whether a new artifact works; DSR answers them by building the
 artifact and evaluating it against the problem it addresses
 \parencite{hevner2004,peffers2007}.
@@ -669,15 +662,14 @@ with PV, batteries, heat pumps and EVs, the energy management systems
 and gateways that control them, and the rules for controllable loads
 (Chapter~\ref{ch:intro}). The
 \textit{rigor cycle} brings knowledge from the literature; in this
-thesis it is the SLR, so the design draws on a systematic rather than
-a convenience sample of prior work. The \textit{design cycle} builds and
-evaluates the HEMS in iterations. The SLR feeds the design in three
-places, one per review question: what LQ1 finds on interpreting plans
-and on the checks around it informs the Household Assistant, the
-checker and hypotheses H1 to H3; what LQ2 finds on configuring
-optimisers informs the Configurator, the backtest gate and H4; and the
-evidence on local and cloud models for LQ3 informs the model choice,
-the hardware and H5. The baselines and metrics recorded for every study
+thesis it is the scoping review, so the design draws on a
+systematically searched rather than a convenience sample of prior work. The \textit{design cycle} builds and
+evaluates the HEMS in iterations. The review feeds the design in three
+places, one per sub-question: what it finds on interpreting plans and on
+the checks around them informs the Household Assistant, the checker and
+hypotheses H1 to H3; what it finds on configuring optimisers informs the
+Configurator, the backtest gate and H4; and its evidence on local and
+cloud models informs the model choice, the hardware and H5. The baselines and metrics recorded for every study
 inform the evaluation design (Section~\ref{sec:evaldesign}). In return,
 the thesis adds its design knowledge to the knowledge base: the three
 design principles, the evidence on how close small models come to a
@@ -693,7 +685,7 @@ Table~\ref{tab:phases} summarises the phases.
   lab/.style={font=\footnotesize, align=center}]
 \node[box] (env) {\textbf{Environment}\\households, HEMS and gateways, controllable-load rules};
 \node[box, right=2.6cm of env] (dsr) {\textbf{Design cycle}\\(DSR): build and evaluate the HEMS, Cycles 1 to 3};
-\node[box, right=2.6cm of dsr] (kb) {\textbf{Knowledge base}\\SLR: LQ1 to LQ3, methods, data};
+\node[box, right=2.6cm of dsr] (kb) {\textbf{Knowledge base}\\scoping review: methods, models, data};
 \draw[arr] ([yshift=4mm]env.east) -- node[lab, above] {problem,\\criteria} ([yshift=4mm]dsr.west);
 \draw[arr] ([yshift=-4mm]dsr.west) -- node[lab, below] {artifact,\\results} ([yshift=-4mm]env.east);
 \draw[arr] ([yshift=4mm]kb.west) -- node[lab, above] {roles, baselines,\\models} ([yshift=4mm]dsr.east);
@@ -701,10 +693,13 @@ Table~\ref{tab:phases} summarises the phases.
 \node[lab, font=\footnotesize\itshape] at ($(env.south east)!0.5!(dsr.south west)+(0,-0.45)$) {relevance cycle};
 \node[lab, font=\footnotesize\itshape] at ($(dsr.south east)!0.5!(kb.south west)+(0,-0.45)$) {rigor cycle};
 \end{tikzpicture}
-\caption{Research design: the SLR forms the rigor cycle of the design
-science research. Cycles after \textcite{hevner2007}.}
+\caption{Research design.}
 \label{fig:method}
 \end{figure}
+
+The three cycles in Figure~\ref{fig:method} follow
+\textcite{hevner2007}; in this thesis the scoping review forms the rigor
+cycle.
 
 \begin{table}[htbp]
 \caption{Phases of the research.}
@@ -714,7 +709,7 @@ science research. Cycles after \textcite{hevner2007}.}
 \toprule
 Phase & Method & Output & Chapter & Status \\
 \midrule
-1 Literature & SLR & answers to LQ1 to LQ3, research gap & 2 & in process \\
+1 Literature & scoping review & map of the studies for SQ1 to SQ3, research gap & 2 & in process \\
 2 Exploration & DSR, Cycle 1 & design iterations of the Household Assistant; pilots of plan interpretation, optimiser configuration and speed on local hardware & 5.1 to 5.4 & done \\
 3 Design & DSR, Cycle 2 & Household Assistant and Configurator with tools, checker and control layer, frozen before the registered run; Monitor, Explainer, model layer and user app as designed & 4 & in process \\
 4 Confirmation & DSR, Cycle 3 & registered evaluation of the Configurator and the hardware, year simulation & 5.5 & in process \\
@@ -723,24 +718,30 @@ Phase & Method & Output & Chapter & Status \\
 \end{tabularx}
 \end{table}
 
-\section{Systematic literature review}
+\section{Scoping review}
 \label{sec:slr}
 
-The review follows the guidelines of \textcite{kitchenham2007} in three
-stages: planning, conducting and reporting.
+The review follows the framework for scoping studies of
+\textcite{arksey2005}: identifying the question, searching for relevant
+studies, selecting them, charting the data, and collating, summarising
+and reporting the results. It is reported following the PRISMA extension
+for scoping reviews (PRISMA-ScR) \parencite{tricco2018}. A scoping review
+maps what has been studied and how; unlike a systematic review, it does
+not appraise the quality of each study, which suits a field in which
+most studies are recent preprints.
 
 \textit{Sources and search.} Scopus, Web of Science, IEEE Xplore and
 ScienceDirect are searched for peer-reviewed work, and arXiv for 2025
 and 2026 preprints, because the field moves faster than journals
 publish; Google Scholar is used only for snowballing and grey
-literature. Two searches are run. The first (LQ1, LQ2) combines
+literature. Two searches are run. The first (SQ1, SQ2) combines
 language-model terms (``large language model*'', ``small language
 model*'', ``language agent*'', ``agentic AI'', ``natural language
 interface*'') with home and building energy terms (``home energy
 management'', ``energy gateway*'', ``smart home*'', ``demand response'',
 ``building energy management'', and scheduling or control of
 appliances, electric vehicles, heat pumps or batteries). The second
-(LQ3) combines small or locally run language models (``small language
+(SQ3) combines small or locally run language models (``small language
 model*'', and ``edge'', ``on-device'', ``local'', ``embedded'' or
 ``quantised'' near ``language model'') with energy management in
 general, because studies of small models on edge hardware rarely name a
@@ -814,13 +815,12 @@ visible to them. The author checks every decision and can override it.
 For the first 34 full texts the two reviewers agreed on 33 (Cohen's
 kappa 0.92), and the author overrode one exclusion.
 
-\textit{Extraction, quality and synthesis.} A fixed form records, for each study,
+\textit{Charting and synthesis.} A fixed form records, for each study,
 the role of the language model, the assets and the checks around it
-(LQ1, LQ2), the model, its size, where it runs, its reliability and its
-cost (LQ3), and the baselines, metrics and data of the evaluation. Each
-included study is rated on whether it states the model and its version,
-the data, a baseline, and whether its code or data are available. The results are synthesised in tables by
-review question and in a narrative that ends in the research gap
+(SQ1, SQ2), the model, its size, where it runs, its reliability and its
+cost (SQ3), and the baselines, metrics and data of the evaluation. The
+results are summarised in tables by sub-question and in a narrative that
+ends in the research gap
 (Section~\ref{sec:slrreview}). The search results are in process.
 
 \section{Design Science Research}
@@ -1129,14 +1129,16 @@ unverified controllers inside a verified envelope.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{attachments/gateway/architecture.png}
-\caption{Architecture of the HEMS on the gateway: four agents on a
-local small model act only through validated tools; EMHASS, the MPC
-with tuned settings, plans and the checker passes only valid plans to
-the control layer. Tools of the Monitor and the Explainer
-(\texttt{get\_situation}, \texttt{explain\_plan}) are designed, not
-built.}
+\caption{Architecture of the HEMS on the gateway.}
 \label{fig:architecture}
 \end{figure}
+
+In Figure~\ref{fig:architecture}, the four agents run on a local
+small model and act only through validated tools. EMHASS, the MPC with
+tuned settings, plans the devices, and the checker passes only valid
+plans to the control layer. The tools of the Monitor and the Explainer
+(\texttt{get\_situation} and \texttt{explain\_plan}) are designed but
+not built.
 
 The agents run on a small language model on local hardware by default.
 A \textit{model layer} in the harness decides which model answers: the
@@ -1337,15 +1339,16 @@ calling the model again.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\textwidth]{attachments/gateway/plan_schedule.png}
-\caption{What \texttt{plan\_schedule} does with the requirements that
-the model sends. The checker stops a plan with problems before the MPC
-runs, and the model asks the household; the gateway commits only a plan
-whose schedule met every requirement or carries a warning. The dotted
-path is the set-up without checks of the evaluation
-(Section~\ref{sec:evaldesign}), which fills in only the usual car
-settings before the MPC runs.}
+\caption{What \texttt{plan\_schedule} does with the model's requirements.}
 \label{fig:planschedule}
 \end{figure}
+
+In Figure~\ref{fig:planschedule}, the checker stops a plan with
+problems before the MPC runs, and the model then asks the household;
+the gateway commits only a plan whose schedule meets every requirement
+or carries a warning. The dotted path is the set-up without checks used
+in the evaluation (Section~\ref{sec:evaldesign}), which fills in only
+the usual car settings before the MPC runs.
 
 \textit{Rules in code.} Where a rule can be applied exactly, the code
 applies it, so that the model's task stays to read the message and
@@ -1401,12 +1404,14 @@ enough for a small model on local hardware. Figure~\ref{fig:day}
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{attachments/gateway/agent_flow.png}
-\caption{How each agent decides. The harness routes each event to one
-agent, which uses its tools in a loop; a deterministic gate then decides
-the outcome. Dashed steps belong to agents that are designed but not
-yet built.}
+\caption{How each agent decides.}
 \label{fig:flow}
 \end{figure}
+
+In Figure~\ref{fig:flow}, the harness routes each event to one
+agent, which uses its tools in a loop; a deterministic gate then decides
+the outcome. Dashed steps belong to agents that are designed but not
+yet built.
 
 \section{The optimiser: scheduling loads under dynamic prices}
 \label{sec:mpc}
@@ -1555,11 +1560,13 @@ one day.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{attachments/gateway/runtime_day.png}
-\caption{One day at runtime. Between agent calls the MPC replans every
-hour and the control layer runs every 15 minutes without a language
-model.}
+\caption{One day at runtime.}
 \label{fig:day}
 \end{figure}
+
+Between the agents' calls in Figure~\ref{fig:day}, the MPC
+replans every hour and the control layer runs every 15 minutes, neither
+of them with a language model.
 
 \textit{Settings.} The Configurator's settings enter the optimiser as
 parameters (Section~\ref{sec:agents}; the Configurator pilot used the
@@ -1646,13 +1653,13 @@ than the price.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{attachments/gateway/example_day_s6.png}
-\caption{An example plan: the first 24 hours of the schedule committed
-for a household message on 20 September 2016 (planned power per hour
-and import price). The car and the washing machine run on the PV
-forecast; the home battery covers the evening and the night. The grey
-band is the away period.}
+\caption{An example plan, 20 September 2016.}
 \label{fig:exampleday}
 \end{figure}
+
+Figure~\ref{fig:exampleday} shows the first 24 hours of this plan:
+the planned power of each device per hour above, and the import price
+below. The grey band marks the away period.
 
 \begin{table}[htbp]
 \caption{How the harness maps the requirements, the home and the
@@ -1715,14 +1722,16 @@ small boards and a language model as an optional conversation agent
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{attachments/gateway/user_app.png}
-\caption{User app, voice satellite and gateway. The app and the
-satellite reach the gateway, a Raspberry Pi~5 or mini PC, over the home
-Wi-Fi; the gateway runs the voice pipeline, the small language model,
-the harness with EMHASS and the control layer. The internet is used
-only for prices, forecasts, the cloud fallback, remote access and model
-updates.}
+\caption{User app, voice satellite and gateway.}
 \label{fig:userapp}
 \end{figure}
+
+In Figure~\ref{fig:userapp}, the app and the voice satellite reach
+the gateway, a Raspberry Pi~5 or mini PC, over the home Wi-Fi. The
+gateway runs the voice pipeline, the small language model, the harness
+with EMHASS and the control layer, and the internet is used only for
+prices, forecasts, the cloud fallback, remote access and model
+updates.
 
 \textit{One input path.} Speech is turned into text by the voice
 pipeline and then handled exactly like a typed message, so the Household Assistant,
@@ -1823,13 +1832,13 @@ formulation with PuLP and CBC.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.9\textwidth]{attachments/gateway/request_path.png}
-\caption{The path of one household request on the gateway. The small
-model reaches EMHASS only through the harness, which checks the
-requirements before the solve and the schedule after it. Every hour the
-harness replans with EMHASS on new forecasts without the model, and the
-control layer runs every 15 minutes.}
+\caption{The path of one household request on the gateway.}
 \label{fig:requestpath}
 \end{figure}
+
+Figure~\ref{fig:requestpath} shows the harness checking the
+requirements before the solve and the schedule after it; the hourly
+replan and the control layer every 15 minutes run without the model.
 
 \begin{table}[htbp]
 \caption{Messages between the household, the model, the harness and
@@ -2793,7 +2802,7 @@ asked how a smart home energy management system can use small language
 models on local hardware, the home's energy gateway, to interpret
 households' plain-language plans and configure the optimiser reliably.
 It combined a
-systematic literature review with Design Science Research and built a
+scoping review of the literature with Design Science Research and built a
 HEMS in which the language models have only these two tasks: a
 Household Assistant turns plans and their changes into constraints or
 asks the household, and a Configurator chooses the MPC's settings each
@@ -2848,6 +2857,11 @@ AhmadiTeshnizi, A., Gao, W., \& Udell, M. (2024). OptiMUS: Scalable
 optimization modeling with (MI)LP solvers and large language models. In
 \textit{Proceedings of the 41st International Conference on Machine
 Learning} (PMLR 235). \url{https://arxiv.org/abs/2402.10172}
+
+Arksey, H., \& O'Malley, L. (2005). Scoping studies: Towards a
+methodological framework. \textit{International Journal of Social
+Research Methodology, 8}(1), 19--32.
+\url{https://doi.org/10.1080/1364557032000119616}
 
 Avepower. (2026, May 5). \textit{Smart home energy management: Solar,
 battery and home energy use}.
@@ -2966,11 +2980,6 @@ Jung, W. (2026). Multi-agent home energy management assistant (HEMA).
 \textit{SoftwareX, 34}, 102633.
 \url{https://doi.org/10.1016/j.softx.2026.102633}
 
-Kitchenham, B., \& Charters, S. (2007). \textit{Guidelines for
-performing systematic literature reviews in software engineering}
-(EBSE Technical Report EBSE-2007-01). Keele University and Durham
-University.
-
 Liu, S., Hu, R., Yang, Y., Zhang, H., Ding, X., Sun, H., \& Sun, L.
 (2025). LLM-BEM: Zero-shot LLM-agent scheduling for smart building
 energy management. In \textit{2025 IEEE 26th China Conference on System
@@ -3043,6 +3052,14 @@ natural-language interface for home energy management systems. In
 2026)} (IFIP Advances in Information and Communication Technology, Vol.
 797, pp. 217--230). Springer.
 \url{https://doi.org/10.1007/978-3-032-30511-4_16}
+
+Tricco, A. C., Lillie, E., Zarin, W., O'Brien, K. K., Colquhoun, H.,
+Levac, D., Moher, D., Peters, M. D. J., Horsley, T., Weeks, L., Hempel,
+S., Akl, E. A., Chang, C., McGowan, J., Stewart, L., Hartling, L.,
+Aldcroft, A., Wilson, M. G., Garritty, C., \ldots{} Straus, S. E. (2018).
+PRISMA extension for scoping reviews (PRISMA-ScR): Checklist and
+explanation. \textit{Annals of Internal Medicine, 169}(7), 467--473.
+\url{https://doi.org/10.7326/M18-0850}
 
 Tuomela, S., Iivari, N., \& Svento, R. (2021). Drivers and barriers to
 the adoption of smart home energy management systems: Users'

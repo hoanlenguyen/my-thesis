@@ -8,6 +8,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 AUTHORS = {  # key: (authors as cited, year)
     "ahmaditeshnizi2024": ("AhmadiTeshnizi et al.", "2024"),
+    "arksey2005": ("Arksey \\& O'Malley", "2005"),
     "avepower2026": ("Avepower", "2026"),
     "energyauthority2025": ("Energy Authority", "2025"),
     "energyauthority2026": ("Energy Authority", "2026"),
@@ -33,7 +34,6 @@ AUTHORS = {  # key: (authors as cited, year)
     "islam2025": ("Islam et al.", "2025"),
     "jonah2026":("Jonah et al.", "2026"),
     "jung2026": ("Jung", "2026"),
-    "kitchenham2007": ("Kitchenham \\& Charters", "2007"),
     "liu2025": ("Liu et al.", "2025"),
     "lu2024": ("Lu et al.", "2024"),
     "michelon2025":("Michelon et al.", "2025"),
@@ -48,6 +48,7 @@ AUTHORS = {  # key: (authors as cited, year)
     "sha2001": ("Sha", "2001"),
     "spaias2027": ("Spaias et al.", "2027"),
     "sorensen2024":("Sørensen et al.", "2024"),
+    "tricco2018": ("Tricco et al.", "2018"),
     "tuomela2021": ("Tuomela et al.", "2021"),
     "venable2016": ("Venable et al.", "2016"),
     "wohlin2014":("Wohlin", "2014"),

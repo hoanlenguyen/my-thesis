@@ -28,7 +28,7 @@ earlier `new-thesis/home-gateway` branch points to the same history); the first 
 | `tools/flow_figs/` | SVG sources and generators of Figures 4.1-4.4 and 4.7, `export.py` (headless Chrome) |
 | `prototypes/` | the artifact and pilots (see below) |
 | `docs/` | `protocol_home_gateway.md` (plan), `gateway_thesis_plan.html` (plan page), `slr_protocol_prisma_p.md`, `slr_search_record.html` |
-| `data/raw/` | gitignored data of the main checkout: OPSD, DWD, prices, When2Heat, EV sessions, SLR full texts |
+| `data/raw/` | gitignored data of the main checkout: OPSD, DWD, prices, When2Heat, EV sessions, review full texts |
 | `src/hems/` | the `hems` package of the first thesis; **the prototypes import it** (`agents.llm` model registry and cost, `agents.harness`, `core.models`, `core.evaluate`, `data.tariff`, `data.prices`, `data.refit`, `run`), so keep it and run `uv run pytest` after changing it |
 | `results/`, `data/scenarios*`, `data/pilot`, `data/rapt`, `demo/`, `deploy/`, `configs/`, `parked/`, `scripts/` | results, benchmarks, demo and campaign scripts of the first thesis (on `old-thesis`); not used by this thesis |
 
@@ -42,8 +42,9 @@ earlier `new-thesis/home-gateway` branch points to the same history); the first 
   than an automatic tuner? (H4)
 - **SQ3**: Does the saving of running the model on the gateway outweigh its cost in time, energy, money and privacy?
   (H5)
-- LQ1-LQ3 in Section 2.1 mirror them. Abstract, Conclusions, protocol section 2 and the plan page use the same
-  wording. Method: SLR (Kitchenham) as the rigor cycle of DSR.
+- Abstract, Conclusions, protocol section 2 and the plan page use the same wording. Method: a **scoping review**
+  (Arksey & O'Malley, 2005; PRISMA-ScR, Tricco et al., 2018) as the rigor cycle of DSR. No separate review
+  questions (LQ1-LQ3 dropped 11 Dec 2026): the review follows SQ1-SQ3; no quality rating of studies.
 
 ## Design (18 Nov 2026)
 
@@ -64,7 +65,8 @@ earlier `new-thesis/home-gateway` branch points to the same history); the first 
 ## Building the thesis
 
 Edit `gateway_body.tex`, run `uv run python build_gateway_thesis.py`, wait until VS Code's LaTeX auto-build has
-finished (no xelatex/latexmk/perl/xdvipdfmx process), delete the `gateway_thesis` aux files, then
+finished (no xelatex/latexmk/perl/xdvipdfmx process), delete only `.fdb_latexmk`, `.fls` and `.xdv` (keep `.aux`,
+`.toc` and `.out`, which hold the numbers, or the PDF shows "Section ??" until the last pass), then
 `latexmk -xelatex gateway_thesis` (TeX Live at `C:\texlive\2026\bin\windows`); see the `compile-thesis` skill. The build
 script makes figure and table captions bold only in the label ("Figure 1.2.", "Table 5.1."). The body sets
 `\extrarowheight` and float fractions so figures share pages with text.
@@ -123,12 +125,12 @@ readable in black and white. After figure or design changes, update the plan pag
   2016-01-18 + `heldout/year_balance.py`; runs only after registration; Configurator weeks and year use the thesis MPC
   (PuLP/CBC), not EMHASS.
 - **Next steps** (plan page section 7): register H4 and H5, the registered run (Configurator weeks, three repeats of
-  the plan runs, year simulation), finish the SLR, text pass, edge board last (waiting for a Raspberry Pi 5 or a mini
+  the plan runs, year simulation), finish the scoping review, text pass, edge board last (waiting for a Raspberry Pi 5 or a mini
   PC; supervisors agreed the scope on 26 Nov 2026).
 
-## Literature review (`prototypes/slr/`, Chapter 2)
+## Literature review: scoping review (`prototypes/slr/`, Chapter 2)
 
-PRISMA-P protocol `docs/slr_protocol_prisma_p.md` (amendment log). 732 records prescreened; title/abstract and
+Scoping review (a systematic literature review until 11 Dec 2026; the folder and file names keep "slr"). PRISMA-P protocol `docs/slr_protocol_prisma_p.md` (amendment log). 732 records prescreened; title/abstract and
 full-text screening with the ARS `sr-screener` (two Claude Sonnet reviewers, adjudicator, the author checks every
 decision). Full-text protocol v1.0 in `prototypes/slr/fulltext/screening_protocol.md`; reviewers read text extracted
 with `pdftotext` (`refresh_pdfs.py`), since they report the PDFs as password-protected. First 34 full texts: 27
