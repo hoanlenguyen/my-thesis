@@ -204,7 +204,8 @@ everyday words right as the cloud model, and its committed plans met
 the requirements as often as exact parameters did. In earlier
 iterations it read plans nearly as well as the cloud model and decided
 as often correctly when to ask; a checker that turns failed answers
-into questions raised it above the cloud model. As
+into questions raised it two plans above the cloud model, whose errors
+were unneeded questions. As
 configurator it saved less than the cloud model in spring and about as
 much on several houses in autumn; a rule-based auto-tuner saved less than
 both in spring and about as much in autumn. The MPC
@@ -213,10 +214,7 @@ seconds on a GPU and considerably longer on a laptop CPU.
 
 The results suggest three design principles: narrow tasks for the
 model, deterministic checks around it, and local inference first. They
-rest mostly on one house and the author's plans, so the plan results are
-exploratory; a registered evaluation confirms the Configurator on
-held-out weeks and measures the speed and energy of the gateway on a
-Raspberry Pi~5 or a mini PC.
+rest mostly on one house and the author's plans, so the plan results are exploratory. The thesis sets out a registered evaluation that tests the Configurator on held-out weeks and the speed and energy of the gateway on a household device, a Raspberry Pi~5 or a mini PC.
 
 \clearpage
 {\sffamily\itshape Keywords}
@@ -731,9 +729,7 @@ An optimiser that is configured by someone else, or by a language model,
 needs a guard against bad settings. The Simplex architecture runs a
 high-performance but unverified controller inside an envelope of a
 simple, verified controller that takes over when the unverified one
-would leave the safe region (Sha, 2001). The deterministic
-checker and control layer of the HEMS play the role of the verified
-envelope around the language-model agents.
+would leave the safe region (Sha, 2001). The deterministic checker and control layer of the HEMS take the place of Simplex's verified controller: a deterministic guard around the language-model agents. Unlike in Simplex, the guard is tested on the pilot plans and days, not formally verified, so it keeps the model away from the devices but does not prove that the system is safe.
 
 \section{Language models that interpret plans and configure optimisers}
 \label{sec:litlm}
@@ -856,8 +852,7 @@ mixed-integer linear programmes from natural-language descriptions with
 a language-model agent that writes and debugs solver code
 (AhmadiTeshnizi et al., 2024), and Chain-of-Experts divides the
 formulation among cooperating expert agents (Xiao et al., 2024). These
-works generate the whole model; this thesis keeps a fixed, verified
-model and lets the agent set only its constraints and parameters.
+works generate the whole model; this thesis keeps a fixed, hand-written and tested model and lets the agent set only its constraints and parameters.
 
 \section{Small language models on local hardware}
 \label{sec:llmslm}
@@ -1144,8 +1139,7 @@ which needs a validator (Jonah et al., 2026), or interpret a single
 request into parameters or constraints
 (Michelon et al., 2025; Sanguinetti et al., 2025), and they mostly use large
 models in the cloud. Outside the energy domain, language models write
-whole optimisation models rather than the inputs of a fixed, verified
-one (Ramamonjison et al., 2023; AhmadiTeshnizi et al., 2024; Xiao et al., 2024). None was
+whole optimisation models rather than the inputs of a fixed, hand-written one (Ramamonjison et al., 2023; AhmadiTeshnizi et al., 2024; Xiao et al., 2024). None was
 found that interprets household plans and their changes during the day
 for PV, battery, heat pump and EV together, decides when to ask the
 household, and checks the result before execution; and none tests
@@ -1209,8 +1203,9 @@ with PV, batteries, heat pumps and EVs, the energy management systems
 and gateways that control them, and the rules for controllable loads
 (Chapter~\ref{ch:intro}). The
 \textit{rigor cycle} brings knowledge from the literature; in this
-thesis it is the scoping review, so the design draws on a
-systematically searched rather than a convenience sample of prior work. The \textit{design cycle} builds and
+thesis it is the scoping review, so the design draws on a structured
+search of prior work rather than a convenience sample, within the
+limits of the review (Section~\ref{sec:limitations}). The \textit{design cycle} builds and
 evaluates the HEMS in iterations. The review feeds the design in three
 places, one per sub-question: what it finds on interpreting plans and on
 the checks around them informs the Household Assistant, the checker and
@@ -1319,9 +1314,10 @@ counted but not screened), and Web of Science could not be searched at
 all, because the university subscription did not reach the browser used
 for the search. Scopus indexes nearly all IEEE journals and conference
 proceedings and overlaps strongly with Web of Science in this field, so
-the loss is expected to be small; snowballing from the included studies
-covers the rest. Backward and forward snowballing from the included
-studies follows the database search (Wohlin, 2014).
+the loss is expected to be small. Backward and forward snowballing from
+the included studies (Wohlin, 2014) would cover the rest; it
+was not done, which is a limitation of the review
+(Section~\ref{sec:limitations}).
 
 The search was checked against the studies read before it. It found
 all of them but one: Sanguinetti et al. (2025), who turn household
@@ -1468,6 +1464,14 @@ pump, an EV and appliances. In 2016 the house's PV produced about
 11.0\,MWh, the heat pump used 2.6\,MWh and the EV 1.0\,MWh. Weather,
 prices and heat pump efficiency come from the same place and dates.
 
+The Metadata column of Table~\ref{tab:data} gives the same fields for
+every dataset: the publisher and licence (who provides the data and on
+what terms they may be reused), the place and period covered, the time
+step, the size, and the version and access date. These fields let a
+reader find the same files again and check that the thesis may use
+them; a dataset that changes over time, such as the weather record, is
+fixed by its access date.
+
 \begin{table}[!ht]
 \caption{Data used in the evaluation.}
 \label{tab:data}
@@ -1482,17 +1486,75 @@ Day-ahead prices & German day-ahead spot prices (Fraunhofer ISE, n.d.) & Fraunho
 BDEW price analysis & 2016 household price components, 28.80\,ct/kWh (BDEW, 2023) & BDEW; no licence stated, figures cited. Place, period: Germany, 2016. Step: one set of yearly components. Edition December 2023. & dynamic tariff \\
 EEG feed-in tariff & 12.31\,ct/kWh for rooftop PV up to 10\,kWp (Bundesnetzagentur, n.d.) & Bundesnetzagentur; no licence stated, official rate cited. Place, period: Germany, 2016. Step: one tariff. Accessed 1 November 2026. & export price \\
 When2Heat & heat pump COP by hour (Ruhnau et al., 2019; Ruhnau \& Muessel, 2023) & Open Power System Data; licence CC BY 4.0. Place, period: Germany, October 2015 to February 2018 used (21,165 values). Step: hourly. Version 2023-07-27, accessed 30 October 2026. & heat demand from heat pump electricity \\
-Norwegian EV sessions & residential charging sessions (Sørensen et al., 2024) & Zenodo, with the data article; licence CC BY 4.0. Place, period: 12 residential locations in Norway, February 2018 to August 2021. Step: one row per session (35,377 sessions). Accessed 30 October 2026. & optional: departure times \\
 Plan benchmark & plain-language plans with answer keys (Appendix~\ref{app:plans}) & Author: written for this thesis and checked by the author. Place, period: days of the main house, 2016. Step: one plan per house-day. Size: 22 test and 14 development plans. & SQ1 ground truth \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The import price is a counterfactual dynamic tariff built from the 2016
+Figure~\ref{fig:dataflow} shows how the data are used. No source goes
+to an experiment directly: each is turned into an input of the
+simulated house (the digital twin of Section~\ref{sec:implementation}),
+which replays a day or a week of the main house, and every experiment
+runs on that simulated house.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.95\textwidth]{attachments/gateway/data_flow.png}
+\caption{From data sources to experiments.}
+\label{fig:dataflow}
+\end{figure}
+
+\textit{The house.} The OPSD data of the main house give the house-days
+and weeks: 96 fifteen-minute slots of PV output, household base load,
+heat pump electricity, recorded car charging and appliance cycles. The
+car sessions set when the car is at home and how much it needs, and
+the recorded cycles of the dishwasher and washing machine are the
+loads the optimiser may shift. Two more OPSD homes,
+\texttt{DE\_KN\_residential3} and \texttt{DE\_KN\_residential6}, have
+PV but no heat pump or EV; they are used only for the Configurator
+weeks (Section~\ref{sec:configpilot}), with the same virtual
+10\,kWh battery as the main house.
+
+\textit{Weather and forecasts.} The agents and the optimiser must plan
+on forecasts, not on what happened. The DWD record of the Konstanz
+station gives these forecasts. A PV model, a monthly factor times the
+global radiation, is fitted to the house and reproduces its PV with a
+correlation of 0.96 hourly and 0.98 daily; a heat model, a constant
+plus a factor times the heating degrees, is fitted to the heat demand.
+Both are least-squares fits over the year. Forecast errors are added as
+noise that persists from hour to hour, drawn from a seed per date so
+that every system sees the same forecasts. The household base load is
+forecast as the mean of the previous seven days. The DWD data also give
+the weather class of each day, which the Configurator reads in the
+summary of past weeks.
+
+\textit{Heat.} The house's record holds the heat pump's electricity,
+not the heat the building needs. The heat demand is that electricity
+times the hourly heat pump COP of When2Heat for air-source heat pumps
+with radiators in Germany. The optimiser's thermal model then decides
+when the heat pump runs to meet this demand.
+
+\textit{Prices and tariff.} The house did not have a dynamic tariff in
+2016, so the import price is a counterfactual one built from the 2016
 components: (spot price + supplier margin + 17.94\,ct/kWh of fees and
-levies) $\times$ 1.19 VAT. A PV model fitted to DWD global radiation
-reproduces the house's PV with a correlation of 0.96 hourly and 0.98
-daily.
+levies) $\times$ 1.19 VAT, where the spot price is the hourly German
+day-ahead price from Energy-Charts and the margin and fees are those of
+the BDEW price analysis; the yearly mean equals the BDEW household
+average of 28.80\,ct/kWh. Exported energy earns the EEG feed-in tariff
+of 12.31\,ct/kWh. The same prices are used by the optimiser, by the
+score of every system and by the agents' tools.
+
+\textit{The plans.} The plan benchmark is the input of SQ1. Each of the
+22 test and 14 development plans is a message sent on a real day of the
+main house in 2016 (Appendix~\ref{app:plans}), with an answer key
+saying what the plan asks for and whether the assistant should commit
+it or ask a question. Because the plan is bound to its day, the
+simulated house can carry it out with that day's PV, loads and prices,
+and the result can be scored. The plans are used in the plan pilots
+(Section~\ref{sec:iterations}), by the Household Assistant
+(Section~\ref{sec:reactpilot}) and in the speed tests
+(Section~\ref{sec:edgebench}); the Configurator weeks and the year balance
+use the house, weather and prices without plans.
 
 \section{Evaluation design}
 \label{sec:evaldesign}
@@ -1561,30 +1623,34 @@ fallback (SQ1); tokens, cost, mean and 95th-percentile latency, energy
 per event (measured at the wall on each device, above its idle power)
 and the share of household data that leaves the house (SQ3).
 
-\textit{Hypotheses.} H1 to H3 state what SQ1 expects; as no
-plans are held out, they are reported descriptively on the pilot plans,
-not tested. H4 and H5 are registered before their run and tested:
+\textit{Hypotheses.} The five hypotheses are of two kinds. H1 to H3
+are \textit{exploratory hypotheses}: they state what SQ1 expects, and
+as no plans are held out they are reported descriptively on the pilot
+plans, not tested. H4 and H5 are \textit{registered hypotheses}: before their run,
+they are deposited with their thresholds and analysis in a
+time-stamped public registry, and the record is cited with their
+results; they are tested on held-out weeks and the household device:
 
 \begin{description}[leftmargin=1.4cm, style=sameline, font=\normalfont\bfseries]
-\item[H1] \textit{(SQ1)} The best small model is within 0.10 of the
+\item[H1] \textit{(SQ1, exploratory)} The best small model is within 0.10 of the
 cloud LLM on constraint recall and decision accuracy
 (non-inferiority).
-\item[H2] \textit{(SQ1)} With the best small model, household
+\item[H2] \textit{(SQ1, exploratory)} With the best small model, household
 requirements are met on more than 90\,\% of feasible house-days.
-\item[H3] \textit{(SQ1)} With the checker and the cloud fallback, the
+\item[H3] \textit{(SQ1, exploratory)} With the checker and the cloud fallback, the
 small model's decision accuracy is within 0.10 of the LLM's, with the
 fallback used on at most 20\,\% of plans.
-\item[H4] \textit{(SQ2)} The MPC configured by the small model costs at
+\item[H4] \textit{(SQ2, registered)} The MPC configured by the small model costs at
 most 0.20\,EUR per week more than the MPC set by the auto-tuner and
 than the MPC configured by the LLM (non-inferiority).
-\item[H5] \textit{(SQ3)} On each device, the 95th percentile of the
+\item[H5] \textit{(SQ3, registered)} On each device, the 95th percentile of the
 time per plan is at most 15 minutes, plans due within 30 minutes are
 handled through the fallback, and the yearly saving exceeds the energy
 and cost of inference.
 \end{description}
 
-H1 to H3 are reported with bootstrap intervals over the 22 test plans
-and no test; with so few plans, a difference of 0.10 between two models
+H1 to H3 are reported with 95\,\% intervals over the 22 test plans
+(Wilson intervals for decisions) and no test; with so few plans, a difference of 0.10 between two models
 is within the run-to-run spread, so these comparisons show direction,
 not equivalence. H4 and H5 use paired Wilcoxon tests and bootstrap
 intervals over weeks, with Holm correction within each sub-question. The margin in H4 is less than half of
@@ -1595,8 +1661,7 @@ H5 means that every plan the local model keeps is committed at least
 15 minutes before it is due, since plans due sooner than 30 minutes go
 to the fallback. The
 answers of the pilots (Section~\ref{sec:answers}) inform where the
-thresholds are set, and the thresholds of H4 and H5 are registered
-before their run.
+thresholds are set, and the thresholds of H4 and H5 are fixed in that record before their run.
 
 With the model's work in a queue (Section~\ref{sec:architecture}), what
 the household notices is not the time per plan but the time from its
@@ -1609,14 +1674,15 @@ unchanged.
 \section{Threats to validity}
 \label{sec:validity}
 
-\textit{Literature review.} One reviewer may screen inconsistently; a
-supervisor's check of a sample and the written criteria limit this.
+\textit{Literature review.} AI reviewers may screen inconsistently;
+two independent reviewers, an adjudicator, the written criteria and the
+author's check of every decision limit this.
 Recent work is often unpublished, so preprints are included and marked
 as such. Studies with negative results are less likely to be published,
 which may make language models look more capable than they are. IEEE
 Xplore and Web of Science could not be exported, so studies indexed only
-there may be missed; Scopus covers most of them, and snowballing the
-rest. In the first Scopus search, the term \textit{load*} near
+there may be missed; Scopus covers most of them, and the supplementary
+arXiv search some of the rest. In the first Scopus search, the term \textit{load*} near
 \textit{control*} also matches ``cognitive load'', which adds
 off-topic records that screening removes but does not lose relevant ones.
 
@@ -1644,6 +1710,19 @@ which bounds the accuracy any model can reach; such plans are reported
 separately. In closed loop, plans on which the HEMS asks the household
 are scored on the decision only, because the household's answer is
 unknown.
+
+\textit{Two solvers.} The Household Assistant's runs plan through
+EMHASS, the optimiser of the gateway, while the Configurator's weeks,
+its auto-tuner and the year simulation solve the same formulation with
+PuLP and CBC, because they simulate thousands of days, which would take
+days of computing through EMHASS's interface
+(Section~\ref{sec:registered}). Within each comparison every system
+uses the same solver, so the differences between systems are not
+affected; the absolute costs are not comparable across the two: on
+three development plans, EMHASS's days cost 0.3 to 0.6\,EUR more than
+the same plans with PuLP and CBC, from three differences in the
+formulation (Section~\ref{sec:mpc}), and met the requirements the same
+way.
 
 % ════════════════════════════════════════════════════════════════════════════
 \chapter{System Design and Implementation}
@@ -1689,8 +1768,7 @@ checker and a history store. The
 \textit{control layer} runs every 15 minutes, holds the planned grid
 exchange so that the battery absorbs forecast errors, keeps comfort,
 the EV deadline and the battery limits, and falls back to rules. The
-harness follows the Simplex pattern (Sha, 2001): the agents are
-unverified controllers inside a verified envelope.
+harness follows the Simplex pattern (Sha, 2001): the agents are unverified controllers inside a deterministic guard, which takes the place of Simplex's verified controller but is tested rather than formally verified.
 
 \begin{figure}[htbp]
 \centering
@@ -2359,7 +2437,11 @@ sized for one plan: Gemma 4 E4B as the main candidate, and Gemma 4 E2B,
 Ministral 3 8B and 3B and Nemotron 3 Nano 4B for comparison
 (Section~\ref{sec:reactpilot}). The earlier iterations also ran
 gpt-oss-20b and Llama 3.2 3B.
-GPT-6 Luna, through the OpenAI API, is the cloud model. The same code
+GPT-6 Luna is the cloud model, called through the OpenAI API with the
+model identifier \texttt{gpt-6-luna}, temperature 0 and reasoning effort
+\texttt{none}. OpenAI publishes no dated snapshot of this model, so the
+identifier is all that can be pinned; all results with it were recorded
+between 19 October and 26 November 2026. The same code
 talks to a local model on the laptop, on a
 Raspberry Pi~5 or on a mini PC by changing only the address of the
 Ollama server, which is how the household devices are measured
@@ -2509,7 +2591,7 @@ in the design.
 \midrule
 1 & A ReAct agent plans the devices with an MPC tool whose settings it chooses & The agents gained less than one fixed setting of the MPC & The agent no longer plans; the MPC replans hourly on its own; the agents interpret plans and choose settings \\[3pt]
 2 & The model returns the plan and a commit-or-ask decision in one structured call, with decision rules developed on separate plans & The best small model read the plans almost as well as the cloud model and decided as often correctly; its errors were failed answers and an ambiguous plan it committed & A deterministic checker decides feasibility \\[3pt]
-3 & A checker rescores the stored answers & Failed answers become questions, which raised the best small model above the cloud model; ambiguity on the output is beyond the checker & The checks move into the planning tool; rules that can be applied exactly move into code \\[3pt]
+3 & A checker rescores the stored answers & Failed answers become questions, which put the best small model two plans above the cloud model, whose errors were unneeded questions; ambiguity on the output is beyond the checker & The checks move into the planning tool; rules that can be applied exactly move into code \\[3pt]
 4 & The stored answers run through the checker, the MPC and the control layer on the real days & A plan that is read correctly is delivered at the cost of the exact parameters; fewer questions do not guarantee a better result & Every committed plan is run on the real day and its requirements are checked on what was executed \\[3pt]
 5 & A ReAct agent reads the home's data and plans through the MPC, on plans in everyday wording & Section~\ref{sec:reactpilot} & The present design (Section~\ref{sec:agents}) \\
 \bottomrule
@@ -2627,8 +2709,11 @@ commit, or the answer failed validation, the HEMS asks the household
 instead. Gemma 4 E4B already asked on the infeasible requests, so the
 checker found nothing to stop among its committed answers; it turned
 the two failed answers into questions, as the answer key expects, and
-raised Gemma's decision accuracy from 0.86 to 0.95, above the cloud
-model's 0.86. Gemma's one remaining error, the ambiguous weekend plan,
+raised Gemma's decision accuracy from 0.86 to 0.95, two plans more
+than the cloud model's 0.86. The difference is within the uncertainty
+of 22 plans (95\,\% Wilson intervals 0.78 to 0.99 and 0.67 to 0.95),
+and the cloud model's errors were questions it did not need to ask,
+not unsafe commits. Gemma's one remaining error, the ambiguous weekend plan,
 breaks no rule that the checker can test on the output. gpt-oss-20b
 rose from 0.77 to 0.91 in the same way; for Llama 3.2 3B the checker
 stopped two infeasible commits, and its 0.50 comes from failed answers
@@ -2732,25 +2817,33 @@ checked against the answer key.
 \caption{Household Assistant as a ReAct agent, final run: decisions
 right on the 14 development plans and the 22 test plans; on the test
 plans, item precision and recall, mean seconds per plan, requirements
-met on the real day and failed answers. Met counts the feasible plans,
-those that were committed, whose key says commit and that the exact
-parameters can meet; the number of committed plans, including the three
-infeasible ones (X1, X4, S5), is in brackets.}
+met on the real day and failed answers. 95\,\% CI is the Wilson
+interval of the test decisions. Met is explained below the table.}
 \label{tab:reactgateway}
 \small
-\begin{tabularx}{\textwidth}{@{}Xrrlrrr@{}}
+\begin{tabularx}{\textwidth}{@{}Xrrllrrr@{}}
 \toprule
-Model & Dev & Test & Prec.\ / rec. & s per plan & Met & Failed \\
+Model & Dev & Test & 95\,\% CI & Prec.\ / rec. & s per plan & Met & Failed \\
 \midrule
-GPT-6 Luna (cloud) & 14/14 & 21/22 & 1.00 / 1.00 & 6.9 & 9/9 (12) & 0 \\
-Gemma 4 E4B & 14/14 & 19/22 & 0.86 / 0.83 & 9.9 & 9/9 (12) & 0 \\
-Gemma 4 E2B & 13/14 & 17/22 & 0.67 / 0.61 & 6.8 & 8/10 (13) & 0 \\
-Ministral 3 3B & 11/14 & 15/22 & 0.33 / 0.30 & 3.7 & 4/10 (12) & 0 \\
-Nemotron 3 Nano 4B & 10/14 & 12/22 & 0.50 / 0.52 & 26.5 & 2/4 (4) & 7 \\
-Ministral 3 8B & 4/14 & 9/22 & 0.00 / 0.00 & 6.6 & none & 0 \\
+GPT-6 Luna (cloud) & 14/14 & 21/22 & 0.78--0.99 & 1.00 / 1.00 & 6.9 & 9/9 (12) & 0 \\
+Gemma 4 E4B & 14/14 & 19/22 & 0.67--0.95 & 0.86 / 0.83 & 9.9 & 9/9 (12) & 0 \\
+Gemma 4 E2B & 13/14 & 17/22 & 0.57--0.90 & 0.67 / 0.61 & 6.8 & 8/10 (13) & 0 \\
+Ministral 3 3B & 11/14 & 15/22 & 0.47--0.84 & 0.33 / 0.30 & 3.7 & 4/10 (12) & 0 \\
+Nemotron 3 Nano 4B & 10/14 & 12/22 & 0.35--0.73 & 0.50 / 0.52 & 26.5 & 2/4 (4) & 7 \\
+Ministral 3 8B & 4/14 & 9/22 & 0.23--0.61 & 0.00 / 0.00 & 6.6 & none & 0 \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\textit{Met} counts the feasible plans that were committed, whose key
+says commit and whose requirements the exact parameters can meet, and
+gives how many of them met their requirements on the real day; the
+number in brackets is all committed plans, including the three
+infeasible ones (X1, X4, S5). For example, Gemma 4 E4B's 9/9 (12)
+means that it committed 12 plans, 9 of them feasible commits of the
+key, and all 9 met their requirements. With 22 test plans one plan is
+4.5 percentage points, and the intervals of neighbouring models
+overlap, so the table shows an order, not proven differences.
 
 Gemma 4 E4B came within two decisions of the cloud model on the test
 plans and matched it on the development plans. Its three errors were
@@ -3072,13 +3165,14 @@ run in which the probe and the Household Assistant called EMHASS at the
 same time read another client's plan. Both are fixed in the prototype.
 The test ran on laptop cores in a virtual machine, with four plans and
 one run per setting; a Raspberry Pi~5 has slower memory and is
-expected to be slower, which the measurements on the household devices
-show.
+expected to be slower, which the measurements on the household device test.
 
 \section{Registered evaluation}
 \label{sec:registered}
 
-The registered evaluation tests the answers of the pilots
+This section sets out the protocol of the registered evaluation; the
+answers in Chapter~\ref{ch:discussion} rest on the pilots above. The
+registered evaluation tests the answers of the pilots
 where held-out data exist: the Configurator's weeks (H4) and the
 household hardware (H5). Their hypotheses and thresholds
 (Section~\ref{sec:evaldesign}) are registered after the exploratory
@@ -3207,8 +3301,7 @@ The local model keeps the plans in the house: in the earlier iteration
 with Gemma and the checker, the fallback would have sent 9\,\% of the
 plans to the cloud,
 and with the fallback switched off the HEMS asks the household instead.
-The energy and money that local inference costs are measured on the
-household device (Section~\ref{sec:edgebench}).
+The energy and money that local inference costs are left to the registered evaluation on the household device (Section~\ref{sec:registered}); the pilots give the time per plan only.
 
 \textit{RQ.} Taken together, the pilots suggest three design principles
 for a smart home energy management system with small language models on
@@ -3297,8 +3390,7 @@ Explainer, the running model layer with the cloud fallback and the user
 app are designed but not evaluated (Section~\ref{sec:envisioned}).
 All plans were written by the author, and the prompt and some rules in
 code were developed on them, so the results on reading plans are
-exploratory; no plans written by other people were held out. The
-registered evaluation adds three repeats per run, held-out weeks for
+exploratory; no plans written by other people were held out. The registered evaluation is designed to add three repeats per run, held-out weeks for
 the Configurator and measurements on household hardware. Reading plans
 is also tested on one house only, because the other houses in the data have
 no heat pump or EV, so comfort, away and car plans could not be run
@@ -3404,9 +3496,7 @@ cloud only as a fallback that the household can switch off. It also
 contributes the artifact itself, a benchmark of household plans with
 answer keys, and a protocol for comparing small and large models on
 both tasks. The answers come from pilots that used mostly one house,
-plans written by the author and one run per configuration. The
-registered evaluation tests the Configurator on held-out weeks of three
-houses and the speed on a household device, a Raspberry Pi~5 or a mini
+plans written by the author and one run per configuration. The registered evaluation is set up to test the Configurator on held-out weeks of three houses and the speed on a household device, a Raspberry Pi~5 or a mini
 PC; reading plans stays exploratory until it is tested on plans written
 by households. The thesis therefore shows that small language models on local hardware are
 a realistic option for the two tasks of its title, not that they are
@@ -3724,11 +3814,6 @@ energy management} [Preprint]. arXiv:1912.06943.
 
 Sha, L. (2001). Using simplicity to control complexity. \textit{IEEE
 Software, 18}(4), 20--28. \url{https://doi.org/10.1109/MS.2001.936213}
-
-Sørensen, Å. L., Sartori, I., Lindberg, K. B., \& Andresen, I. (2024).
-Electric vehicle charging dataset with 35,000 charging sessions from 12
-residential locations in Norway. \textit{Data in Brief, 57}, 110883.
-\url{https://doi.org/10.1016/j.dib.2024.110883}
 
 Tricco, A. C., Lillie, E., Zarin, W., O'Brien, K. K., Colquhoun, H.,
 Levac, D., Moher, D., Peters, M. D. J., Horsley, T., Weeks, L., Hempel,

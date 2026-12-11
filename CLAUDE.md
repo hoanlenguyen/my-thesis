@@ -165,6 +165,10 @@ include, 7 exclude (kappa 0.92); 65 reports still to retrieve; Scopus search C s
   "not yet" or "so far". Write unfinished parts as method in the present tense, report the scoping review as done
   on the 34 assessed full texts (the rest as limitations), answers as "from the pilots", and the Monitor and
   Explainer as designed, with implementation as future work. Table 3.1 has no Status column.
+- **Never state registered results that do not exist** (after the ChatGPT review, 11 Dec 2026): Section 5.5 is a
+  protocol; abstract, Chapter 6 and Conclusions claim only what Chapter 5 shows. The thesis says H4 and H5 are
+  deposited in a time-stamped public registry before their run: deposit them (OSF/AsPredicted or a dated tag) and cite
+  the record. Call the checker and control layer a "deterministic guard" (tested, not formally verified).
 - **Avoid em dashes** (`---`, "—"): rewrite with commas, parentheses, a colon or a separate sentence; the same in
   table cells. If one is unavoidable, tie it to the preceding word (`word~--- next`).
 - No repository file paths in the thesis text; readers do not see the repository.

@@ -76,7 +76,6 @@ AUTHORS = {  # key: (authors as cited, year)
     "sanguinetti2025": ("Sanguinetti et al.", "2025"),
     "seal2019": ("Seal et al.", "2019"),
     "sha2001": ("Sha", "2001"),
-    "sorensen2024":("Sørensen et al.", "2024"),
     "tricco2018": ("Tricco et al.", "2018"),
     "tuomela2021": ("Tuomela et al.", "2021"),
     "venable2016": ("Venable et al.", "2016"),
