@@ -280,6 +280,7 @@ Hoan Le
 \item[MILP] Mixed-Integer Linear Programming
 \item[MPC] Model Predictive Control
 \item[MQTT] Message Queuing Telemetry Transport
+\item[OpenADR] Open Automated Demand Response
 \item[OCPP] Open Charge Point Protocol
 \item[OPSD] Open Power System Data
 \item[PV] Photovoltaic (rooftop solar panels)
@@ -343,10 +344,20 @@ achieve.
 
 \textit{Devices and controllers are not coordinated.} Inverters,
 batteries, chargers and heat pumps from different makers communicate in
-different ways. Common standards, Matter inside the home and OpenADR for
-signals from the grid, are adopted slowly, so many devices can be
-reached only through their maker's cloud, whose interfaces differ even
-between makers of the same kind of device. A device that can be reached
+different ways. Common standards exist for devices inside the home and for
+signals from the grid.
+Matter, the open standard of the Connectivity Standards Alliance, lets
+smart-home devices from different makers work together on the home
+network, and since version 1.5 it also carries tariffs, grid power
+limits and EV charging (Connectivity Standards Alliance, 2025). OpenADR (Open Automated
+Demand Response) is a protocol by which a utility or aggregator sends
+price and demand-response signals to a home or a device; its version
+2.0b is published as IEC 62746-10-1 (International Electrotechnical Commission, 2018). In practice,
+control of home devices still relies mostly on each maker's own
+interface (Prakash et al., 2026), so many devices can be reached only
+through their maker's cloud, whose interfaces differ even between
+makers of the same kind of device and can change without notice. A
+device that can be reached
 is often controlled by several services: an EV charger can receive
 commands from the car's app, the charger's app, a smart-charging
 service, a flexibility service and the energy supplier, and these
@@ -3574,6 +3585,11 @@ Bundesnetzagentur. (n.d.). \textit{EEG-Vergütungssätze: Archiv}
 [Archive of EEG feed-in rates]. Retrieved 1 November 2026, from
 \url{https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/ErneuerbareEnergien/EEG_Foerderung/Archiv_VergSaetze/start.html}
 
+Connectivity Standards Alliance. (2025, November 20). \textit{Matter 1.5
+introduces cameras, closures, and enhanced energy management
+capabilities} [Press release].
+\url{https://csa-iot.org/newsroom/matter-1-5-introduces-cameras-closures-and-enhanced-energy-management-capabilities/}
+
 Cui, F., An, D., \& Zhao, Y. (2023). A two-stage distributed
 optimization method for home energy management systems via multi-modal
 data-driven algorithm. \textit{Frontiers in Energy Research, 11},
@@ -3665,6 +3681,11 @@ science in information systems research. \textit{MIS Quarterly, 28}(1),
 Home Assistant. (n.d.). \textit{Assist: Talk to your smart home}.
 Home Assistant documentation. Retrieved 11 November 2026, from
 \url{https://www.home-assistant.io/voice_control/}
+
+International Electrotechnical Commission. (2018). \textit{Systems
+interface between customer energy management system and the power
+management system, Part 10-1: Open automated demand response} (IEC
+62746-10-1:2018, Ed. 1.0). \url{https://webstore.iec.ch/publication/26267}
 
 Islam, M. R., Deng, B., Dhar, N., Nguyen, T. N., He, S., Shi, Y., \&
 Suo, K. (2025). \textit{Characterizing and understanding energy
@@ -3766,6 +3787,13 @@ Peffers, K., Tuunanen, T., Rothenberger, M. A., \& Chatterjee, S.
 (2007). A design science research methodology for information systems
 research. \textit{Journal of Management Information Systems, 24}(3),
 45--77. \url{https://doi.org/10.2753/MIS0742-1222240302}
+
+Prakash, A. K., Woo-Shem, B., Pritoni, M., Paul, L., Grant, P., Huang,
+W., Liu, J., Piette, M. A., Nordman, B., \& Jackson, D. (2026).
+\textit{From the cloud to your basement: Can new communication protocols
+solve the interoperability roadblocks in residential demand
+flexibility?} Lawrence Berkeley National Laboratory.
+\url{https://doi.org/10.20357/B74S51}
 
 Qu, G., Chen, Q., Wei, W., Lin, Z., Chen, X., \& Huang, K. (2025).
 Mobile edge intelligence for large language models: A contemporary
