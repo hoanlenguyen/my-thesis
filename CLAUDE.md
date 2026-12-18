@@ -176,5 +176,16 @@ include, 7 exclude (kappa 0.92); 65 reports still to retrieve; Scopus search C s
 - **Avoid em dashes** (`---`, "—"): rewrite with commas, parentheses, a colon or a separate sentence; the same in
   table cells. If one is unavoidable, tie it to the preceding word (`word~--- next`).
 - No repository file paths in the thesis text; readers do not see the repository.
+- **Consistent terms** (author's decision, 18 Dec 2026), in text, tables and figures alike:
+  - "small language model (SLM)" and "large language model (LLM)" are spelled out at first use in the abstract and
+    in Chapter 1, then written SLM/SLMs ("an SLM") and LLM; never "small model". The cloud reference and fallback
+    (GPT-6 Luna) is the "cloud LLM", never "cloud model". The full term stays only in the title, keywords, headings,
+    the definition in Section 2.4.2, its comparison table, the RQ, search strings, references and Figures 1.1-1.2.
+  - Every abbreviation used is in the Abbreviations list (alphabetical) and is spelled out at its first use in the
+    text; remove list entries the text no longer uses.
+  - Thesis-specific terms (harness, checker, backtest gate, commit gate, control layer, Configurator, Household
+    Assistant, auto-tuner, perfect foresight, ...) keep one name and capitalisation and are defined on the Terms
+    page after Abbreviations; add new terms there and keep the definitions in line with the text.
+  - After changing a term, check the figure sources (`tools/flow_figs/*.svg`, the `make_*.py` generators) as well.
 - Hyphenation is disabled; table text is left-aligned; tables use booktabs with extra row spacing.
 - After editing, build, compile and visually check the changed pages (`compile-thesis` skill).

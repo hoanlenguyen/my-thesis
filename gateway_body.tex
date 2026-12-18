@@ -41,34 +41,35 @@ day. However, they need parameters that are hard to measure, such as how
 much the solar panels actually produce, and their settings are usually
 tuned by an expert or installer. Language models can read
 plain-language plans and set an optimiser up, yet studies so far use
-large cloud models, which reveal the household's routine, fail offline
-and cost money for every call. This
-thesis asks how small language models on a home energy gateway can
-reliably interpret household plans and configure an optimiser.
+large language models (LLMs) in the cloud, which reveal the household's
+routine, fail offline and cost money for every call. This
+thesis asks how small language models (SLMs) on a home energy gateway
+can reliably interpret household plans and configure an optimiser.
 
 The work combines a scoping review of the literature with Design
-Science Research. The artifact is a home energy management system (HEMS) on the energy gateway in which a local small model
+Science Research. The artifact is a home energy management system (HEMS) on the energy gateway in which a local SLM
 has only the two tasks of the title: an assistant turns plans into
 constraints or asks the household, and a configurator chooses the MPC's
 settings each week. The MPC schedules, a deterministic checker and a
 backtest gate decide what takes effect, a control layer switches the
-devices, and a cloud model serves only as reference and optional
+devices, and a cloud LLM serves only as reference and optional
 fallback. It is evaluated on measured data of a German home with PV, a
 heat pump, an electric vehicle and a simulated battery.
 
-In exploratory pilots, the small model Gemma 4 E4B, as a ReAct agent
+In exploratory pilots, the SLM Gemma 4 E4B, as a ReAct agent
 with the home's data and the MPC as tools, decided 19 of 22 plans in
-everyday words correctly, against 21 for the cloud model, but found
+everyday words correctly, against 21 for the cloud LLM, but found
 fewer of the plans' requirements (recall 0.83 against 1.00); the plans
 it committed met their requirements as often as exact parameters did.
 In an earlier iteration, a checker that turns failed answers into
-questions brought it to the cloud model's level on the commit-or-ask
-decision. As configurator it saved less than the cloud model in spring
+questions brought it to the cloud LLM's level on the commit-or-ask
+decision. As Configurator it saved less than the cloud LLM in spring
 and about as much on three houses in autumn; a rule-based auto-tuner
 saved less than both in spring and, in autumn, more on the main house
 and less on another. The MPC solves within a second; the language model
-handles a plan in about ten seconds on a GPU and in two to four minutes
-on four CPU cores shared with the MPC.
+handles a plan in about ten seconds on a graphics processing unit (GPU)
+and in two to four minutes on four cores of the central processing unit
+(CPU), shared with the MPC.
 
 The results suggest three design principles: narrow tasks for the
 model, deterministic checks around it, and local inference first. They
@@ -98,7 +99,7 @@ Processing Science at the University of Oulu. It grew from a simple
 question about home energy management: an optimiser already plans a
 home's devices well, but only if someone tells it what the household
 needs and sets it up. If a language model only has to read a
-household's plans and configure the optimiser, can a small model that
+household's plans and configure the optimiser, can a small language model that
 runs in the home do it, so that the household's routine never has to
 leave the house?
 
@@ -123,30 +124,68 @@ Hoan Le
 \unnumberedchapter{Abbreviations}
 
 \begin{description}[leftmargin=5cm, style=nextline, font=\normalfont\bfseries, before=\raggedright]
+\item[AI] Artificial Intelligence
+\item[API] Application Programming Interface
 \item[BDEW] German Association of Energy and Water Industries (Bundesverband der Energie- und Wasserwirtschaft)
+\item[CBC] COIN-OR Branch and Cut (an open-source MILP solver)
 \item[COP] Coefficient of Performance (of a heat pump)
+\item[CPU] Central Processing Unit
 \item[DSR] Design Science Research
 \item[DWD] German Weather Service (Deutscher Wetterdienst)
+\item[EC] Evaluation Criterion (EC1 to EC5)
 \item[EEG] Renewable Energy Sources Act (Erneuerbare-Energien-Gesetz)
-\item[EMC] Energy Management Controller
 \item[EMHASS] Energy Management for Home Assistant
 \item[EnWG] Energy Industry Act (Energiewirtschaftsgesetz)
 \item[EV] Electric Vehicle
+\item[F1] Harmonic mean of precision and recall
+\item[GPU] Graphics Processing Unit
 \item[HEMS] Home Energy Management System
+\item[HTTP] Hypertext Transfer Protocol
+\item[JSON] JavaScript Object Notation
+\item[kWp] Kilowatt peak (rated power of a PV system)
 \item[LLM] Large Language Model
 \item[LP] Linear Programming
 \item[MILP] Mixed-Integer Linear Programming
 \item[MPC] Model Predictive Control
 \item[MQTT] Message Queuing Telemetry Transport
-\item[OpenADR] Open Automated Demand Response
+\item[NPU] Neural Processing Unit
 \item[OCPP] Open Charge Point Protocol
+\item[OpenADR] Open Automated Demand Response
 \item[OPSD] Open Power System Data
+\item[PRISMA-ScR] Preferred Reporting Items for Systematic reviews and Meta-Analyses extension for Scoping Reviews
 \item[PV] Photovoltaic (rooftop solar panels)
+\item[R] Requirement (R1 to R6)
 \item[ReAct] Reasoning and Acting
+\item[REST] Representational State Transfer
+\item[RQ] Research Question
 \item[SLM] Small Language Model
-\item[SoC] State of Charge (of a battery)
-\item[SQ] Sub-question
+\item[SQ] Sub-question (SQ1 to SQ3)
+\item[TOPS] Tera Operations Per Second (of an AI accelerator)
+\item[VAT] Value-Added Tax
 \item[VPN] Virtual Private Network
+\end{description}
+
+% ── TERMS ────────────────────────────────────────────────────────────────────
+\unnumberedchapter{Terms}
+
+\begin{description}[leftmargin=5cm, style=nextline, font=\normalfont\bfseries, before=\raggedright]
+\item[Auto-tuner] A rule-based tuner that sets the same two parameters as the Configurator each week by a grid search over the past weeks, without a language model
+\item[Backtest gate] The harness step that applies a Configurator proposal only if its backtest on the past weeks is not worse than that of the current settings
+\item[Checker] The rules in code that check the requirements the model reads from a plan before the optimiser schedules them; a failed check becomes a question to the household
+\item[Cloud fallback] Sending a request to the cloud LLM only when the SLM's answer fails validation
+\item[Commit gate] The harness step that applies the schedule of the last \texttt{plan\_schedule} call only when the model commits and the checker found no problem in it
+\item[Commit or ask] The decision of the Household Assistant: apply the schedule (commit) or ask the household a question first
+\item[Configurator] The agent that sets the PV derating and the battery reserve (the charge kept at midnight) of the optimiser each week from the house's history
+\item[Control layer] The code that runs every 15 minutes between solves and switches the devices so that the planned grid exchange is held
+\item[Deterministic guard] The checker and control layer together: code that decides what takes effect, tested but not formally verified
+\item[Energy gateway] The small computer in the home (a Raspberry Pi~5 or a mini PC) on which the optimiser, the SLM, the harness and the control layer run
+\item[Expert-tuned EMHASS] EMHASS with the same two parameters set by hand, chosen once on exploratory weeks and frozen
+\item[Harness] The deterministic software around the model that runs its tool calls, checks them, returns the observations, limits the steps and decides whether an answer takes effect
+\item[House-day] One day of one house, the unit of the planning pilots
+\item[Household Assistant] The agent that turns a household's plan in plain language into requirements for the optimiser and commits or asks
+\item[Household plan] A message in which the household says what it needs, such as when the car must be charged or the washing done
+\item[Perfect foresight] The same optimisation run on the day's actual data instead of forecasts, the upper bound on the saving
+\item[Requirement] A constraint the optimiser must meet, read from a household plan (for example a charge level by a deadline)
 \end{description}
 
 % ── DECLARATION OF GENERATIVE AI ─────────────────────────────────────────────
@@ -277,12 +316,14 @@ itself, and they now run on edge boards such as the
 Raspberry Pi and the Jetson Orin Nano \parencite{islam2025}.
 They are, however, less capable: in the agentic scheduler of
 \textcite{elmakroum2026}, only the largest of three open models
-coordinated several appliances at once. Whether a small model is
+coordinated several appliances at once. Whether an SLM is
 accurate enough to interpret a household's plans and configure an
-optimiser, and what a deterministic harness or a cloud fallback adds,
-has not been tested.
+optimiser, and what a deterministic harness (the software around the
+model that runs its tools, checks its answers and passes them on to the
+optimiser and the devices) or a cloud fallback adds, has not been
+tested.
 
-This thesis therefore gives small language models the work an optimiser
+This thesis therefore gives SLMs the work an optimiser
 cannot do, and runs them on local hardware. In this thesis,
 \textit{local hardware} means the home energy gateway, a small computer
 such as a Raspberry Pi~5 or a mini PC. The models \textit{interpret
@@ -298,7 +339,7 @@ LLM serves as the reference for the evaluation and, in operation, only
 as a fallback that the household can switch off.
 Figure~\ref{fig:slmsystem} shows these additions in the home energy
 system of Figure~\ref{fig:homesystem}. The narrow tasks and
-the deterministic checks are what should make a small model sufficient;
+the deterministic checks are what should make an SLM sufficient;
 whether they do is what this thesis tests.
 
 \begin{figure}[htbp]
@@ -309,8 +350,7 @@ whether they do is what this thesis tests.
 \end{figure}
 
 In Figure~\ref{fig:slmsystem}, the home energy gateway is one
-Raspberry Pi~5 or mini PC that runs EMHASS as the MPC and a small
-language model side by side (Sections~\ref{sec:implementation}
+Raspberry Pi~5 or mini PC that runs EMHASS as the MPC and an SLM side by side (Sections~\ref{sec:implementation}
 and~\ref{sec:onedevice}). The model interprets the household's plans
 and configures the optimiser, and EMHASS schedules the devices; the
 harness, the checker, the control layer and the fallback rules keep the
@@ -331,12 +371,12 @@ reliably interpret household plans and configure an optimiser?
 Three sub-questions (SQ) divide it, one for each part of the title:
 
 \begin{description}[leftmargin=1.4cm, style=sameline, font=\normalfont\bfseries]
-\item[SQ1] \textit{Interpreting household plans.} Can a small model turn
+\item[SQ1] \textit{Interpreting household plans.} Can an SLM turn
 household plans into optimiser requirements as accurately as a cloud
-model, with and without rule-based checks?
-\item[SQ2] \textit{Configuring an optimiser.} Can a small model
-configure the optimiser from the house's history as well as a cloud
-model and better than an automatic tuner?
+LLM, with and without rule-based checks?
+\item[SQ2] \textit{Configuring an optimiser.} Can an SLM configure the
+optimiser from the house's history as well as a cloud LLM and better
+than an automatic tuner?
 \item[SQ3] \textit{On local hardware.} Does the saving of running the
 model on the gateway outweigh its cost in time, energy, money and
 privacy?
@@ -349,14 +389,14 @@ impossible, and lets a plan take effect only when every requirement is
 met. The same comparison includes an optional cloud fallback for
 answers the checks reject.
 
-The small model is compared with a cloud language model in each
+The SLM is compared with a cloud LLM in each
 sub-question; SQ1 also measures whether the model commits a plan or asks
 the household and how often the requirements are then met, and the
 automatic tuner of SQ2 sees the same history as the model. The
 conditions in which interpretation or configuration fails (weather,
 price pattern, household load and plan type) are reported descriptively,
 and an exploratory comparison of one agent with the four-agent design
-tests whether narrow tasks help a small model more than a large one.
+tests whether narrow tasks help an SLM more than a large one.
 
 The thesis does not measure usability with users. Its claim is that the
 HEMS works without expert configuration from the household's own plans;
@@ -378,18 +418,19 @@ Configurator on held-out weeks and of the hardware
 (Chapter~\ref{ch:method}). The evaluation is limited to
 households: one home with PV, a heat pump and an EV charger is
 simulated with measured data, real weather and real prices, and a
-simulated home battery (Section~\ref{sec:data}). The small models run on a laptop with an
-8\,GB consumer GPU; for SQ3, the plan benchmark and the optimiser are
+simulated home battery (Section~\ref{sec:data}). The SLMs run on a laptop with an
+8\,GB consumer graphics processing unit (GPU) and on its central
+processing unit (CPU); for SQ3, the plan benchmark and the optimiser are
 repeated on two devices a household could own: a Raspberry Pi 5 with
 16\,GB (the low end, as measured by \textcite{islam2025}) and a mini PC
 with a Ryzen 7 processor and 32\,GB (the middle). Transferability to industrial energy
 management is discussed in Section~\ref{sec:industry}.
 
 The thesis contributes design knowledge for smart home energy
-management with small language models: three design principles (narrow
+management with SLMs: three design principles (narrow
 tasks for the model, deterministic checks around it, and local
 inference first with the cloud only as a fallback) and evidence on how
-close small models come to a cloud LLM under them. It also contributes
+close SLMs come to a cloud LLM under them. It also contributes
 the artifact itself, a benchmark of household plans with answer keys,
 and a protocol for comparing small and large models on both tasks of
 the title.
@@ -418,8 +459,7 @@ This chapter starts with the scoping review and then summarises the studies alre
 of the thesis title: the optimisation and safe control that a smart
 home energy management system relies on (Section~\ref{sec:lithems}),
 language models that interpret household plans and configure an
-optimiser (Section~\ref{sec:litlm}, SQ1 and SQ2), and small language
-models on local hardware (Section~\ref{sec:llmslm}, SQ3). The research
+optimiser (Section~\ref{sec:litlm}, SQ1 and SQ2), and SLMs on local hardware (Section~\ref{sec:llmslm}, SQ3). The research
 gap closes the chapter with one gap for each sub-question.
 
 \section{Scoping review}
@@ -433,7 +473,7 @@ schedule the loads themselves, and the checks, clarifications and
 fallbacks that make their outputs reliable. For SQ2 it covers language
 models that set up an optimiser or controller in home or building energy
 management, MPC included. For SQ3 it compares language models that run
-on local hardware with cloud models on accuracy, latency, energy, cost
+on local hardware with cloud LLMs on accuracy, latency, energy, cost
 and privacy. For every study the review also records how it was
 evaluated (baselines, metrics and data), which informs the evaluation
 design of this thesis.
@@ -519,7 +559,7 @@ minimum discharge); a time-of-use controller plans the battery for the
 next 24 hours in 15-minute steps from forecasts and day-ahead prices
 with a genetic algorithm \parencite{openems}. \textit{EOS} of the
 Akkudoktor community optimises PV, battery, EV, appliances and heat
-pump with a genetic algorithm and returns a plan through a REST
+pump with a genetic algorithm and returns a plan through a REST (Representational State Transfer)
 interface, but does not control the devices itself \parencite{eos}.
 
 \subsection{EMHASS compared with other HEMS}
@@ -603,7 +643,8 @@ would leave the safe region \parencite{sha2001}. The deterministic checker and c
 \section{Language models that interpret plans and configure optimisers}
 \label{sec:litlm}
 
-This section first describes AI agents (Section~\ref{sec:aiagents}) and
+This section first describes artificial intelligence (AI) agents
+(Section~\ref{sec:aiagents}) and
 the ReAct framework, the way of building them that most of the studies
 below and this thesis use (Section~\ref{sec:react}), and then how
 language models interpret plans and configure optimisers in home energy
@@ -644,7 +685,7 @@ the next step. The loop ends when the model gives its final answer.
 The reasoning traces build on chain-of-thought prompting
 \parencite{wei2022}. A chain of thought is a series of intermediate
 reasoning steps written in natural language before the final answer.
-When the examples in a prompt show such steps, a large language model
+When the examples in a prompt show such steps, an LLM
 writes its own steps before answering, and this improved its results on
 arithmetic, commonsense and symbolic reasoning tasks. In that study the
 gain appeared only in models of about 100 billion parameters; smaller
@@ -675,6 +716,28 @@ tools to call, with which arguments, and when to stop; the loop itself
 does not catch a wrong or missing call. This is why the studies below,
 and the HEMS of this thesis, place deterministic checks around the agent
 (Section~\ref{sec:agents}).
+
+ReAct describes only the loop inside the agent, what the model writes
+at each step. It leaves open who carries out an action, which actions
+are allowed and when the loop must stop. In this thesis that is the
+work of the \textit{harness}, the deterministic software around the
+model. The harness carries out each tool call the model chooses, checks
+its arguments and returns the tool's result, or the reason a call was
+refused, as the next observation; it limits the number of steps; and it,
+not the model, decides whether the final answer takes effect. The model
+thus proposes inside the loop and the harness decides outside it
+(Figure~\ref{fig:reactharness}), as a trusted controller guards an
+untrusted one in the Simplex pattern (Section~\ref{sec:optsafe}). The
+word harness is common in practice for the code that runs a
+language-model agent but has no settled definition in the literature;
+this thesis uses it only in the sense given here.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{attachments/gateway/react_harness.png}
+\caption{The ReAct loop of the model and the harness around it.}
+\label{fig:reactharness}
+\end{figure}
 
 A run of the Household Assistant of this thesis shows the loop
 (Section~\ref{sec:reactpilot}). One pilot plan, sent at 20:00 on 12
@@ -722,7 +785,7 @@ of a control method instead of its inputs. \textcite{raghavan2025} pair
 a zero-shot agent with MPC in a home, and the review's screening found
 first studies that automate MPC for buildings with language-model
 agents. None of the studies reviewed compares such an agent with a deterministic tuner
-that sees the same history, or runs it on a small local model.
+that sees the same history, or runs it on a local SLM.
 
 The interpreting role has a counterpart outside the energy domain, where
 language models write whole optimisation models. The NL4Opt competition
@@ -739,10 +802,10 @@ works generate the whole model; this thesis keeps a fixed, hand-written and test
 
 This section relates to SQ3. It places the thesis in physical and edge
 AI (Section~\ref{sec:edgeai}), describes what makes a language model
-small and how small models compare with large ones
-(Section~\ref{sec:slmdef}), the main families of small models
+small and how SLMs compare with large ones
+(Section~\ref{sec:slmdef}), the main families of SLMs
 (Section~\ref{sec:slmfamilies}) and the hardware they run on
-(Section~\ref{sec:slmhw}), and then the evidence on small models in
+(Section~\ref{sec:slmhw}), and then the evidence on SLMs in
 home energy management (Section~\ref{sec:slmhems}).
 
 \subsection{Physical AI and edge AI}
@@ -789,7 +852,7 @@ Concept & Definition & Example & In this thesis \\
 \midrule
 Physical AI & AI that senses and acts on the physical world \parencite{nvidiapai}; in robotics, intelligent robots whose body is part of their intelligence \parencite{miriyev2020} & factory robots, self-driving cars & the HEMS acts on the home through its devices: charger, heat pump, battery, appliances \\
 Embodied AI & agents that learn by interacting with their surroundings through a body \parencite{duan2022} & a robot that navigates a room & not used: the HEMS has no body and does not learn by moving \\
-Edge AI & AI computed on or near the devices that produce the data \parencite{zhou2019,qu2025} & speech recognition on a phone, a camera that detects people & the small model runs on the home gateway (level 3 of \textcite{zhou2019}: inference on the device, training in the cloud) \\
+Edge AI & AI computed on or near the devices that produce the data \parencite{zhou2019,qu2025} & speech recognition on a phone, a camera that detects people & the SLM runs on the home gateway (level 3 of \textcite{zhou2019}: inference on the device, training in the cloud) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -843,7 +906,7 @@ Where it runs & the user's own device: a laptop, mini PC or edge board \parencit
 Cost per call & none beyond the energy of the device & a price per token read and written \\
 Privacy & the household's data stay in the home & each prompt is sent to the provider \\
 Availability & works without an internet connection & needs the internet connection and the provider's service \\
-Speed & depends on the device: a few seconds per plan on a laptop GPU and about 40 seconds on its CPU (Section~\ref{sec:edgebench}) & about 7 seconds per plan for the cloud model of this thesis (Section~\ref{sec:reactpilot}) \\
+Speed & depends on the device: a few seconds per plan on a laptop GPU and about 40 seconds on its CPU (Section~\ref{sec:edgebench}) & about 7 seconds per plan for the cloud LLM of this thesis (Section~\ref{sec:reactpilot}) \\
 Capability & enough for many narrow, repeated tasks of agentic systems \parencite{belcak2025}; weaker on open tasks such as coordinating many appliances \parencite{elmakroum2026} & stronger on harder reasoning and general conversation \\
 In this thesis & Gemma 4 E4B and E2B, Ministral 3 8B and 3B, Nemotron 3 Nano 4B & GPT-6 Luna \\
 \bottomrule
@@ -855,14 +918,14 @@ the cloud and an SLM on local hardware matters for four reasons.
 Privacy: a household's plans and consumption reveal when it is at home,
 which a local model keeps in the house. Availability: a local model
 keeps working when the internet connection fails. Cost: a local model
-has no per-call price, while a cloud model charges for each token it
+has no per-call price, while a cloud LLM charges for each token it
 reads and writes. Capability: frontier models remain more accurate on
 harder reasoning.
 
 \subsection{Main small language model families}
 \label{sec:slmfamilies}
 
-Several developers publish small models with open weights, so that
+Several developers publish SLMs with open weights, so that
 anyone can download and run them on their own hardware.
 Table~\ref{tab:slmfamilies} lists the main families that offer models of
 about 1 to 10 billion parameters and document tool calling, the ability
@@ -877,12 +940,12 @@ Transformer layers with state-space (Mamba) layers and was compressed
 from a 9-billion-parameter model \parencite{nvidia2026}.
 
 \begin{table}[htbp]
-\caption{Main open-weight small language model families with tool calling.}
+\caption{Main open-weight SLM families with tool calling.}
 \label{tab:slmfamilies}
 \small
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.4cm}@{}}
 \toprule
-Family & Developer & Small models (release) & Licence & Context \\
+Family & Developer & SLMs (release) & Licence & Context \\
 \midrule
 Gemma 4 \parencite{gemma2026} & Google DeepMind & E2B, E4B (April 2026) & Apache~2.0 & 128K \\
 Ministral 3 \parencite{liu2026} & Mistral AI & 3B, 8B (December 2025) & Apache~2.0 & 256K \\
@@ -895,7 +958,7 @@ SmolLM3 \parencite{bakouch2025} & Hugging Face & 3B (July 2025) & Apache~2.0 & 6
 \end{tabularx}
 \end{table}
 
-Models from developers in China are among the strongest small models as
+Models from developers in China are among the strongest SLMs as
 well: the Qwen3.5 series of Alibaba has models of 0.8 to 9 billion
 parameters with tool calling \parencite{qwen2026}, and DeepSeek
 released distilled reasoning models of 1.5 to 8 billion parameters
@@ -936,13 +999,13 @@ own 8\,GB runs language models beside it \parencite{rpiaihat2}. Boards
 with a GPU, such as NVIDIA's Jetson Orin Nano, add an accelerator for
 the model at 7 to 25\,W \parencite{jetson}. A \textit{mini PC} with a
 laptop processor such as the Ryzen~7 8845HS has eight x86 cores, an
-integrated GPU and an NPU, at 35 to 54\,W \parencite{amd8845hs}. A
+integrated GPU and a neural processing unit (NPU), at 35 to 54\,W \parencite{amd8845hs}. A
 \textit{laptop with a GPU}, as used for the pilots of this thesis, runs
 the model on a discrete GPU with its own memory
 \parencite{amd365,rtx4070}.
 
 \begin{table}[htbp]
-\caption{Devices that can run a small language model in a home.}
+\caption{Devices that can run an SLM in a home.}
 \label{tab:devices}
 \small
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{2.3cm}@{}}
@@ -957,7 +1020,7 @@ Pilot laptop: Ryzen AI~9 365 with GeForce RTX 4070 Laptop GPU \parencite{amd365,
 \end{tabularx}
 \end{table}
 
-\textit{Runtimes.} Small models are run locally by a runtime that loads
+\textit{Runtimes.} SLMs are run locally by a runtime that loads
 the quantised weights and generates tokens. llama.cpp is an open-source
 C/C++ runtime for language models with minimal setup, which reads the
 GGUF model format \parencite{llamacpp}. Ollama builds on llama.cpp and
@@ -967,7 +1030,7 @@ models, including tool calling through its chat endpoint
 (Section~\ref{sec:implementation}).
 
 \textit{Speed and energy.} Measured on edge boards, the device matters
-more than the model's size. \textcite{islam2025} ran four small models
+more than the model's size. \textcite{islam2025} ran four SLMs
 at 4 bits with llama.cpp on a Raspberry Pi~5, a Jetson Nano and a
 Jetson Orin Nano. Llama 3.2 1B generated about 12 to 16 tokens per
 second on the Raspberry Pi~5 and about 500 to 580 on the Orin Nano's
@@ -981,7 +1044,7 @@ less energy per generated token. For this thesis the same contrast
 appears on the laptop: a plan took 3.3\,s with the model on the GPU and
 39\,s on average on four CPU threads (Section~\ref{sec:edgebench}).
 
-\subsection{Small models in home energy management}
+\subsection{Small language models in home energy management}
 \label{sec:slmhems}
 
 Evidence from home energy management suggests that model size matters
@@ -989,16 +1052,16 @@ most when the task is open-ended. In the agentic scheduler of
 \textcite{elmakroum2026}, three open-weight models scheduled single
 appliances perfectly, but only the largest, Llama-3.3-70B, coordinated
 all appliances in every scenario. On the cost side, \textcite{islam2025} measured
-the energy footprint of small models such as Llama 3.2, Phi-3 Mini and
+the energy footprint of SLMs such as Llama 3.2, Phi-3 Mini and
 Gemma 2 on edge boards and found that GPU acceleration and memory
 bandwidth decide efficiency, and that the most accurate model was the
 least energy-efficient. For smart-home control, \textcite{dong2025}
-analyse the user's intent with a local small model and hand it to an
+analyse the user's intent with a local SLM and hand it to an
 online LLM to generate the device commands, which they report keeps
 service quality while protecting privacy: a split between local and
-cloud models, as in the cloud fallback of this thesis.
+cloud LLMs, as in the cloud fallback of this thesis.
 
-\textcite{belcak2025} argue that small models are sufficient and more
+\textcite{belcak2025} argue that SLMs are sufficient and more
 economical for most calls in agentic systems, which repeat a few narrow
 tasks, and that agents should call a larger model only where
 general-purpose conversation is needed. This matches the design of the
@@ -1023,7 +1086,7 @@ whole optimisation models rather than the inputs of a fixed, hand-written one \p
 found that interprets household plans and their changes during the day
 for PV, battery, heat pump and EV together, decides when to ask the
 household, and checks the result before execution; and none tests
-whether a small local model can do this, or how much a deterministic
+whether a local SLM can do this, or how much a deterministic
 checker or a cloud fallback closes the distance to a cloud LLM.
 
 \textit{Configuring an optimiser (SQ2).} Configuring an optimiser with
@@ -1035,16 +1098,15 @@ their adoption \parencite{tuomela2021}, and evaluations of MPC
 in homes compare it with rule-based or other control strategies
 \parencite{seal2019,blonsky2022}. No study was found that lets an agent
 configure an MPC from a house's own history, compares it with a
-deterministic auto-tuner that sees the same history, runs it on a small
-model, or evaluates against a tuned rather than a default optimiser.
+deterministic auto-tuner that sees the same history, runs it on an SLM, or evaluates against a tuned rather than a default optimiser.
 
-\textit{On local hardware (SQ3).} Small models have been measured on
+\textit{On local hardware (SQ3).} SLMs have been measured on
 edge boards for general tasks \parencite{islam2025}, but no study was
 found that measures the latency, energy and cost of a local model inside
 a HEMS that controls devices, and weighs them against the saving.
 
 The three gaps share one design question, which this thesis answers:
-whether narrow tasks and deterministic checks make a small model on
+whether narrow tasks and deterministic checks make an SLM on
 local hardware sufficient for a smart home energy management system.
 
 % ════════════════════════════════════════════════════════════════════════════
@@ -1055,7 +1117,7 @@ The thesis combines two methods: a scoping review of the literature
 and Design Science Research (DSR). The scoping review maps what is known
 about language models in smart home energy management; DSR builds and
 evaluates the artifact that answers the research question: a smart home
-energy management system whose small language models run on local
+energy management system whose SLMs run on local
 hardware, the home's energy gateway. Its knowledge contribution is a
 set of design principles (narrow tasks for the model, deterministic
 checks around it, and local inference first), which the evaluation
@@ -1089,12 +1151,12 @@ limits of the review (Section~\ref{sec:limitations}). The \textit{design cycle} 
 evaluates the HEMS in iterations. The review feeds the design in three
 places, one per sub-question: what it finds on interpreting plans and on
 the checks around them informs the Household Assistant, the checker and
-criteria EC1 to EC3; what it finds on configuring optimisers informs the
+evaluation criteria EC1 to EC3 (Section~\ref{sec:evaldesign}); what it finds on configuring optimisers informs the
 Configurator, the backtest gate and EC4; and its evidence on local and
-cloud models informs the model choice, the hardware and EC5. The baselines and metrics recorded for every study
+cloud LLMs informs the model choice, the hardware and EC5. The baselines and metrics recorded for every study
 inform the evaluation design (Section~\ref{sec:evaldesign}). In return,
 the thesis adds its design knowledge to the knowledge base: the three
-design principles, the evidence on how close small models come to a
+design principles, the evidence on how close SLMs come to a
 cloud LLM under them, and the plan benchmark with its answer keys.
 Table~\ref{tab:phases} summarises the phases.
 
@@ -1178,7 +1240,7 @@ appliances, electric vehicles, heat pumps or batteries). The second
 (SQ3) combines small or locally run language models (``small language
 model*'', and ``edge'', ``on-device'', ``local'', ``embedded'' or
 ``quantised'' near ``language model'') with energy management in
-general, because studies of small models on edge hardware rarely name a
+general, because studies of SLMs on edge hardware rarely name a
 home energy system. An optional block of optimisation terms (``model
 predictive control'', ``MILP'', ``scheduling'') narrows the first search;
 both counts are reported.
@@ -1262,8 +1324,8 @@ ends in the research gap
 \label{sec:dsr}
 
 The artifact is a smart home energy management system that runs on a
-home energy gateway: agents on a local small language model, with a
-cloud model only as an optional fallback, and a deterministic harness
+home energy gateway: agents on a local SLM, with a
+cloud LLM only as an optional fallback, and a deterministic harness
 with the MPC, the checker and the backtest gate
 (Chapter~\ref{ch:design}). The language models have only the two
 tasks of the title, interpreting household plans and configuring the
@@ -1282,9 +1344,9 @@ Table~\ref{tab:dsrsteps} maps the six activities of the DSR process of
 \toprule
 Activity & In this thesis & Chapter \\
 \midrule
-Problem identification & optimisers in home energy management need expert configuration; households state plans in plain language; cloud language models expose the household's routine and fail offline & 1 \\
+Problem identification & optimisers in home energy management need expert configuration; households state plans in plain language; cloud LLMs expose the household's routine and fail offline & 1 \\
 Objectives of a solution & requirements R1 to R6; research question and evaluation criteria & 1, 3, 4 \\
-Design and development & Household Assistant (a ReAct agent) and Configurator on a local small model, their tools, rules in code, checker, backtest gate and control layer; Monitor, Explainer, model layer and user app as designed & 4 \\
+Design and development & Household Assistant (a ReAct agent) and Configurator on a local SLM, their tools, rules in code, checker, backtest gate and control layer; Monitor, Explainer, model layer and user app as designed & 4 \\
 Demonstration & simulated house-days with measured data, weather and prices, models run on local hardware & 5 \\
 Evaluation & pilots on the author's plans; a registered evaluation of the Configurator on held-out weeks and of the hardware & 5 \\
 Communication & this thesis, code and data & all \\
@@ -1326,9 +1388,9 @@ Each design principle is evaluated by a comparison. \textit{Narrow
 tasks} come from Cycle 1, where agents that planned the devices
 themselves gained less than one fixed setting of the MPC
 (Section~\ref{sec:gatewaypilot}); the evaluation keeps the schedule with
-the MPC and asks only whether a small model does the two narrow tasks
+the MPC and asks only whether an SLM does the two narrow tasks
 as well as a cloud LLM (EC1, EC2, EC4). \textit{Deterministic checks} are
-evaluated by running the small model with and without the checker and
+evaluated by running the SLM with and without the checker and
 the backtest gate (EC3, EC4). \textit{Local inference first} is evaluated
 by the share of plans sent to the cloud fallback (EC3) and by the time,
 energy and cost of local inference against the saving (EC5).
@@ -1417,7 +1479,7 @@ when the heat pump runs to meet this demand.
 \textit{Prices and tariff.} The house did not have a dynamic tariff in
 2016, so the import price is a counterfactual one built from the 2016
 components: (spot price + supplier margin + 17.94\,ct/kWh of fees and
-levies) $\times$ 1.19 VAT, where the spot price is the hourly German
+levies) $\times$ 1.19 value-added tax (VAT), where the spot price is the hourly German
 day-ahead price from Energy-Charts and the margin and fees are those of
 the BDEW price analysis; the yearly mean equals the BDEW household
 average of 28.80\,ct/kWh. Exported energy earns the EEG feed-in tariff
@@ -1466,12 +1528,11 @@ on what actually happened that day (the recorded PV output, heat
 demand, household load and prices, and every car charge known in
 advance) instead of on forecasts; no real system can reach it, so it
 marks the most that planning could save. The Household Assistant is the ReAct agent of
-Section~\ref{sec:agents} and runs in four set-ups: a small model whose
-planning tool plans without the checks and the rules in code, a small
-model with them (the design), a small model with them and a cloud
+Section~\ref{sec:agents} and runs in four set-ups: an SLM whose
+planning tool plans without the checks and the rules in code, an SLM with them (the design), an SLM with them and a cloud
 fallback, and a cloud LLM in the same agent; the differences between
 them measure what the deterministic checks and the fallback add. The
-small models are open models below about 10 billion parameters: Gemma 4
+SLMs are open models below about 10 billion parameters: Gemma 4
 E4B as the main candidate, and Gemma 4 E2B, Ministral 3 8B and 3B and
 Nemotron 3 Nano 4B for comparison; GPT-6 Luna is the cloud LLM. All
 runs use a laptop with an 8\,GB GPU; for SQ3 the plan benchmark and the
@@ -1483,16 +1544,17 @@ on the hardware more than on chance: a CPU run and a GPU run of the same model g
 accuracies of 0.64 and 0.82. Each run is therefore repeated three times
 on each device, and the spread of the repeats is reported separately
 from the difference between devices. The pilots solve the formulation
-with PuLP and CBC; the Household Assistant's final runs and their days
+with PuLP and the CBC (COIN-OR Branch and Cut) solver; the Household Assistant's final runs and their days
 in closed loop are solved with EMHASS (Section~\ref{sec:mpc}), while
 the Configurator's weeks and the year simulation keep PuLP and CBC,
 because they simulate thousands of days. All models use one prompt, developed on separate development
 plans (Section~\ref{sec:reactpilot}); the prompt, the tools and the
 rules in code are frozen before the registered run. A one-agent variant is compared
-with the four agents if the small models allow it.
+with the four agents if the SLMs allow it.
 
 \textit{Metrics.} Constraint precision and recall against the answer
-key, clarification F1 and decision accuracy (SQ1); household
+key, clarification F1 (the harmonic mean of precision and recall of the
+questions asked) and decision accuracy (SQ1); household
 requirements met; adjusted cost, which subtracts the value of battery
 charge and stored heat left at midnight; the share of the gap between
 rules and perfect foresight that a system closes, that is, (cost of
@@ -1516,15 +1578,15 @@ time-stamped public registry, and the record is cited with their
 results; they are tested on held-out weeks and the household device:
 
 \begin{description}[leftmargin=1.4cm, style=sameline, font=\normalfont\bfseries]
-\item[EC1] \textit{(SQ1, exploratory)} The best small model is within 0.10 of the
+\item[EC1] \textit{(SQ1, exploratory)} The best SLM is within 0.10 of the
 cloud LLM on constraint recall and decision accuracy
 (non-inferiority).
-\item[EC2] \textit{(SQ1, exploratory)} With the best small model, household
+\item[EC2] \textit{(SQ1, exploratory)} With the best SLM, household
 requirements are met on more than 90\,\% of feasible house-days.
 \item[EC3] \textit{(SQ1, exploratory)} With the checker and the cloud fallback, the
-small model's decision accuracy is within 0.10 of the LLM's, with the
+SLM's decision accuracy is within 0.10 of the LLM's, with the
 fallback used on at most 20\,\% of plans.
-\item[EC4] \textit{(SQ2, registered)} The MPC configured by the small model costs at
+\item[EC4] \textit{(SQ2, registered)} The MPC configured by the SLM costs at
 most 0.20\,EUR per week more than the MPC set by the auto-tuner and
 than the MPC configured by the LLM (non-inferiority).
 \item[EC5] \textit{(SQ3, registered)} On each device, the 95th percentile of the
@@ -1580,12 +1642,12 @@ sources (same place and dates, the dynamic tariff stated as
 counterfactual) and simulation only (a field study as future work).
 For local hardware, the laptop's speeds say little about a household
 device, so SQ3 rests on the measurements on the Raspberry Pi~5 and the
-mini PC; and since small models answer differently from run to run,
+mini PC; and since SLMs answer differently from run to run,
 every run is repeated and reported with its spread.
 
 \textit{Models and checker.} The local models run through Ollama with
 4-bit quantisation, so the runtime and quantisation are fixed and
-reported with every result, and the cloud model, which has no dated
+reported with every result, and the cloud LLM, which has no dated
 snapshot, is identified by its name and the date of each run. The
 checker's rules were written from the HEMS's constraints but tried on
 the pilot plans and have not been tested on plans they were not
@@ -1614,7 +1676,7 @@ way.
 
 This chapter presents the artifact: a smart home energy management
 system that runs on the home's energy gateway, a Raspberry Pi~5 or a
-mini PC on which EMHASS, the optimiser, and a small language model run
+mini PC on which EMHASS, the optimiser, and an SLM run
 side by side. The design follows three principles, which the
 evaluation tests and the Discussion returns to
 (Section~\ref{sec:answers}): narrow tasks for the language model,
@@ -1662,24 +1724,24 @@ harness follows the Simplex pattern \parencite{sha2001}: the agents are unverifi
 \end{figure}
 
 In Figure~\ref{fig:architecture}, the four agents run on a local
-small model and act only through validated tools. EMHASS, the MPC with
+SLM and act only through validated tools. EMHASS, the MPC with
 tuned settings, plans the devices, and the checker passes only valid
 plans to the control layer. The tools of the Monitor and the Explainer
 (\texttt{get\_situation} and \texttt{explain\_plan}) are designed but
 not built.
 
-The agents run on a small language model on local hardware by default.
+The agents run on an SLM on local hardware by default.
 A \textit{model layer} in the harness decides which model answers: the
-local small model first, and a cloud LLM only when the small model's
+local SLM first, and a cloud LLM only when the SLM's
 answer fails validation twice or the checker rejects its plan. The
-cloud model's answer passes the same checker, because a larger model
+cloud LLM's answer passes the same checker, because a larger model
 can also commit a plan it should have questioned
 (Section~\ref{sec:planpilot}). The fallback can be switched off, in
 which case the HEMS asks the household instead. Every fallback is
 logged, so the share of plans that leave the house is measured (SQ1,
 SQ3).
 
-A small model needs seconds per plan on a consumer GPU but may need a
+An SLM needs seconds per plan on a consumer GPU but may need a
 minute or more on a household device's processor
 (Section~\ref{sec:edgebench}), and the Household Assistant, a ReAct
 agent, two to four minutes (Section~\ref{sec:onedevice}), so the model
@@ -1722,8 +1784,7 @@ to one agent by its type; no agent calls another, and the agents share
 state only through the harness. Splitting by event keeps each prompt
 small and lets each output be checked on its own: the agents do
 different tasks at different times, and narrow tasks with short prompts
-suit a small model. Whether this helps is compared with one agent if the small
-models allow it.
+suit an SLM. Whether this helps is compared with one agent if the SLMs allow it.
 
 \begin{table}[htbp]
 \caption{The four agents of the design and the task each serves. The
@@ -1915,7 +1976,7 @@ the gate favours stable settings over ones that chase the last two
 weeks, which is where a plain grid search fails
 (Section~\ref{sec:configpilot}). It uses past weeks only, so it
 cannot tune to the week it is scored on. A weekly task may take minutes,
-so it suits a small local model even on slow hardware.
+so it suits a local SLM even on slow hardware.
 
 Every agent follows the same pattern (Figure~\ref{fig:flow}): it uses
 its tools in a short loop and ends at a deterministic gate. The checker
@@ -1926,7 +1987,7 @@ checks of the second design principle: in the pilots they, rather than
 the size of the model, closed most of the distance between a small and
 a large model (Section~\ref{sec:answers}). Each tool does its work
 deterministically and returns a short result, which keeps prompts small
-enough for a small model on local hardware. Figure~\ref{fig:day}
+enough for an SLM on local hardware. Figure~\ref{fig:day}
 (Section~\ref{sec:mpc}) shows one day at runtime.
 
 \begin{figure}[htbp]
@@ -1940,6 +2001,22 @@ In Figure~\ref{fig:flow}, the harness routes each event to one
 agent, which uses its tools in a loop; a deterministic gate then decides
 the outcome. Dashed steps belong to agents that are designed and left
 for implementation.
+
+For the Household Assistant, the steps of the ReAct loop
+(Section~\ref{sec:react}) fall to the model and the harness as follows.
+The \textit{thought} is the model's own: it reasons about the message
+and what it still needs to know. The \textit{action} is a tool call the
+model chooses, such as \texttt{get\_prices} or \texttt{plan\_schedule}
+with the requirements it read. The harness carries the action out: it
+checks the requirements, sends them to EMHASS and returns the
+\textit{observation}, the schedule read back in words or the checker's
+objection, which the model then corrects or turns into a question. The
+loop is limited to 24 steps, about ten tool calls. The \textit{final
+answer} is commit or ask, but the model never writes the schedule: on a
+commit the harness applies the last schedule that \texttt{plan\_schedule}
+returned, and only if the checker found no problem in it. The messages
+of these steps are shown in Figure~\ref{fig:requestpath} and
+Table~\ref{tab:emhasssteps} (Section~\ref{sec:implementation}).
 
 \section{The optimiser: scheduling loads under dynamic prices}
 \label{sec:mpc}
@@ -2257,7 +2334,7 @@ small boards and a language model as an optional conversation agent
 
 In Figure~\ref{fig:userapp}, the app and the voice satellite reach
 the gateway, a Raspberry Pi~5 or mini PC, over the home Wi-Fi. The
-gateway runs the voice pipeline, the small language model, the harness
+gateway runs the voice pipeline, the SLM, the harness
 with EMHASS and the control layer, and the internet is used only for
 prices, forecasts, the cloud fallback, remote access and model
 updates.
@@ -2276,8 +2353,7 @@ for a model; only plans written in free text, and their changes, become
 jobs for the Household Assistant.
 
 \textit{Local voice.} Wake-word detection, speech recognition (Whisper)
-and speech output (Piper) run on the gateway beside the small language
-model, as in Home Assistant's local set-up, so voice adds no cloud
+and speech output (Piper) run on the gateway beside the SLM, as in Home Assistant's local set-up, so voice adds no cloud
 dependency and keeps requirement R6.
 
 \textit{What the app shows.} A live view (PV generation, consumption,
@@ -2315,13 +2391,13 @@ structured outputs and a recovery step that returns invalid answers with
 the validation errors. The Household Assistant uses one prompt for
 every model.
 
-On local hardware the small models run through Ollama, quantised to 4
+On local hardware the SLMs run through Ollama, quantised to 4
 bits, with output capped at 8,000 tokens per call and a context window
 sized for one plan: Gemma 4 E4B as the main candidate, and Gemma 4 E2B,
 Ministral 3 8B and 3B and Nemotron 3 Nano 4B for comparison
 (Section~\ref{sec:reactpilot}). The earlier iterations also ran
 gpt-oss-20b and Llama 3.2 3B.
-GPT-6 Luna is the cloud model, called through the OpenAI API with the
+GPT-6 Luna is the cloud LLM, called through the OpenAI API with the
 model identifier \texttt{gpt-6-luna}, temperature 0 and reasoning effort
 \texttt{none}. OpenAI publishes no dated snapshot of this model, so the
 identifier is all that can be pinned; all results with it were recorded
@@ -2352,8 +2428,8 @@ in Section~\ref{sec:mpc}. It posts the request to EMHASS's MPC action
 (\texttt{GET /api/v1/plan}) and checks it against each requirement
 before the model or the app sees it. The hourly replan is the same
 call, started by the harness on a timer with the committed requirements
-and new forecasts, without the model. Both calls are plain HTTP with
-JSON bodies inside the gateway: EMHASS listens on a port of its own
+and new forecasts, without the model. Both calls are plain HTTP (Hypertext Transfer Protocol) with
+JSON (JavaScript Object Notation) bodies inside the gateway: EMHASS listens on a port of its own
 container, which the harness reaches through the container network or
 the local host, and the harness reaches the model the same way, through
 Ollama's local HTTP interface. EMHASS is started without a Home
@@ -2428,7 +2504,7 @@ digital twin.
 
 \textit{Deployment on one device.} The gateway is one Raspberry Pi~5
 with 16\,GB or one mini PC (Figure~\ref{fig:slmsystem}). It runs four
-parts side by side: EMHASS, the small model behind its Ollama server,
+parts side by side: EMHASS, the SLM behind its Ollama server,
 the harness with the checker and the agents' tools, and the control
 layer with the fallback rules and the device link. Memory is not the
 limit: EMHASS needs a few hundred megabytes and Gemma 4 E4B about
@@ -2483,8 +2559,8 @@ in the design.
  & Version tested & What it showed & Change \\
 \midrule
 1 & A ReAct agent plans the devices with an MPC tool whose settings it chooses & The agents gained less than one fixed setting of the MPC & The agent no longer plans; the MPC replans hourly on its own; the agents interpret plans and choose settings \\[3pt]
-2 & The model returns the plan and a commit-or-ask decision in one structured call, with decision rules developed on separate plans & The best small model read the plans almost as well as the cloud model and decided as often correctly; its errors were failed answers and an ambiguous plan it committed & A deterministic checker decides feasibility \\[3pt]
-3 & A checker rescores the stored answers & Failed answers become questions, which put the best small model two plans above the cloud model, whose errors were unneeded questions; ambiguity on the output is beyond the checker & The checks move into the planning tool; rules that can be applied exactly move into code \\[3pt]
+2 & The model returns the plan and a commit-or-ask decision in one structured call, with decision rules developed on separate plans & The best SLM read the plans almost as well as the cloud LLM and decided as often correctly; its errors were failed answers and an ambiguous plan it committed & A deterministic checker decides feasibility \\[3pt]
+3 & A checker rescores the stored answers & Failed answers become questions, which put the best SLM two plans above the cloud LLM, whose errors were unneeded questions; ambiguity on the output is beyond the checker & The checks move into the planning tool; rules that can be applied exactly move into code \\[3pt]
 4 & The stored answers run through the checker, the MPC and the control layer on the real days & A plan that is read correctly is delivered at the cost of the exact parameters; fewer questions do not guarantee a better result & Every committed plan is run on the real day and its requirements are checked on what was executed \\[3pt]
 5 & A ReAct agent reads the home's data and plans through the MPC, on plans in everyday wording & Section~\ref{sec:reactpilot} & The present design (Section~\ref{sec:agents}) \\
 \bottomrule
@@ -2565,20 +2641,20 @@ seconds per plan.}
 \toprule
 Model & Prec.\ / rec. & Alone & + checker & Met & s \\
 \midrule
-\multicolumn{6}{@{}l}{\textit{Small language models, local}} \\
+\multicolumn{6}{@{}l}{\textit{SLMs, local}} \\
 Gemma 4 E4B & 1.00 / 0.87 & 0.86 & 0.95 & 10 of 11 & 8.1 \\
 Ministral 3 8B & 0.91 / 0.87 & 0.68 & 0.68 & 6 of 6 & 8.8 \\
 Llama 3.2 3B & 0.14 / 0.04 & 0.00 & 0.50 & none & 6.8 \\
 \multicolumn{6}{@{}l}{\textit{Larger open model, local}} \\
 gpt-oss-20b & 0.95 / 0.83 & 0.77 & 0.91 & 7 of 10 & 65 \\
-\multicolumn{6}{@{}l}{\textit{Large language model, cloud}} \\
+\multicolumn{6}{@{}l}{\textit{LLM, cloud}} \\
 GPT-6 Luna & 1.00 / 0.96 & 0.86 & 0.86 & 8 of 8 & 2.8 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \textit{Reading and deciding (iteration 2).} Gemma 4 E4B read the
-plans almost as well as the cloud model (recall 0.87 against 0.96, both
+plans almost as well as the cloud LLM (recall 0.87 against 0.96, both
 with a precision of 1.00) and decided as often correctly whether to
 commit or to ask (0.86 each), in about 8 seconds per plan. The two
 models erred differently. GPT-6 Luna asked on three plans that needed
@@ -2603,15 +2679,15 @@ instead. Gemma 4 E4B already asked on the infeasible requests, so the
 checker found nothing to stop among its committed answers; it turned
 the two failed answers into questions, as the answer key expects, and
 raised Gemma's decision accuracy from 0.86 to 0.95, two plans more
-than the cloud model's 0.86. The difference is within the uncertainty
+than the cloud LLM's 0.86. The difference is within the uncertainty
 of 22 plans (95\,\% Wilson intervals 0.78 to 0.99 and 0.67 to 0.95),
-and the cloud model's errors were questions it did not need to ask,
+and the cloud LLM's errors were questions it did not need to ask,
 not unsafe commits. Gemma's one remaining error, the ambiguous weekend plan,
 breaks no rule that the checker can test on the output. gpt-oss-20b
 rose from 0.77 to 0.91 in the same way; for Llama 3.2 3B the checker
 stopped two infeasible commits, and its 0.50 comes from failed answers
 that became questions on plans that should be asked. A cloud fallback,
-in which the cloud model's answer replaces a flagged or failed answer
+in which the cloud LLM's answer replaces a flagged or failed answer
 and is checked in turn, would have been used on 9\,\% of Gemma's plans
 and added nothing. The checker's rules were written from the HEMS's
 constraints, not from the answer keys, but they were tested on the same
@@ -2635,7 +2711,7 @@ plans, met the requirements on 10 and cost exactly what the exact
 parameters cost. The plan it missed is S5, ``lower the heating to
 18--20\,\textdegree C from midnight'', sent at 22:30, which every system
 that executes it misses: the house cannot cool by one degree in an hour
-and a half. The cloud model executed 8 plans and met all 8, because it
+and a half. The cloud LLM executed 8 plans and met all 8, because it
 asked on the other three, S5 among them; Ministral 3 8B executed 6 and
 met 6. A model that asks too often executes little, and the checker
 cannot help it, because it only stops plans that should not be
@@ -2649,7 +2725,7 @@ These iterations led to the present design. The checks moved into the
 planning tool, so that no plan reaches the MPC unchecked; rules that
 code can apply exactly left the prompt; the plans were rewritten in the
 words households use; and every committed plan is run on the real day.
-The model set was also changed to current small model families
+The model set was also changed to current SLM families
 (Section~\ref{sec:reactpilot}).
 
 \section{Interpreting household plans: the Household Assistant as a ReAct agent}
@@ -2675,7 +2751,7 @@ on Saturday'' (a development plan) is committed for 07:30 on Saturday,
 and ``run the washing sometime when it's cheap'' at the cheapest time.
 Appendix~\ref{app:plans} lists the rules of the keys.
 
-\textit{Models.} The model set was changed to current small model
+\textit{Models.} The model set was changed to current SLM
 families that fit a gateway such as a Raspberry Pi~5 or a mini PC: Gemma 4 E4B
 and E2B, Ministral 3 8B and 3B, and NVIDIA's Nemotron 3 Nano 4B, a
 model trained for tool calling, which runs with its reasoning phase on.
@@ -2738,7 +2814,7 @@ key, and all 9 met their requirements. With 22 test plans one plan is
 4.5 percentage points, and the intervals of neighbouring models
 overlap, so the table shows an order, not proven differences.
 
-Gemma 4 E4B came within two decisions of the cloud model on the test
+Gemma 4 E4B came within two decisions of the cloud LLM on the test
 plans and matched it on the development plans. Its three errors were
 one question too many and two commits that should have been questions.
 For S3 (``make it nice and warm in the morning, 22-23 from 6 to 8'') it
@@ -2746,16 +2822,16 @@ listed ``nice and warm'' as unclear, although the message gives the
 temperatures. For A5 it turned ``by lunchtime'' into 12:00, which many
 households would accept, but the key treats as vague; for A6 (``away for
 the weekend'') it assumed Saturday 00:00 to Monday 00:00 instead of
-asking when the household leaves. The cloud model's one error was a
+asking when the household leaves. The cloud LLM's one error was a
 question on C2: after ``coming home early, back at half two'' it asked
 whether the earlier away period should end at 14:30, which the message
-implies. On the real day, Gemma 4 E4B and the cloud model met the
+implies. On the real day, Gemma 4 E4B and the cloud LLM met the
 requirements on 9 of the 12 plans they executed, and the three misses
 are the same for both and for the exact parameters: X1 and X4, where
 the warning said that the car cannot be full in time, and S5, where the
 house cannot cool by one degree in an hour and a half. Gemma's plans
 cost 0.05\,EUR more than the exact parameters over the 12 plans, and
-the cloud model's plans cost exactly what the exact parameters cost.
+the cloud LLM's plans cost exactly what the exact parameters cost.
 
 The two models used their tools differently. GPT-6 Luna read the home's
 state, the prices and the forecast on every plan, about six tool calls
@@ -2765,8 +2841,8 @@ per plan, while Gemma 4 E4B went straight to \texttt{plan\_schedule} on
 the reading tools matter for the household's questions, not for the
 plan.
 
-The other small models failed in different ways. Gemma 4 E2B, which fits
-a 4\,GB board, was as fast as the cloud model but committed five plans
+The other SLMs failed in different ways. Gemma 4 E2B, which fits
+a 4\,GB board, was as fast as the cloud LLM but committed five plans
 that needed a question, among them X5 (``no power from the grid
 tonight''), a constraint the schema cannot express. Ministral 3 3B was
 the fastest (3.7 seconds per plan) but read details wrongly, so the
@@ -2782,7 +2858,7 @@ right only on the plans that needed a question.
 
 The rules in code developed over the day, and the test results with
 them: in the first run with everyday wording Gemma 4 E4B got 16 and the
-cloud model 17 of the 22 decisions right, after the rules for vague
+cloud LLM 17 of the 22 decisions right, after the rules for vague
 words, conflicts and comfort 18 and 21, and after the defaults for
 requests without a time or a deadline 19 and 21. Most of these rules came from errors
 on the development plans, but two came from errors seen on the test
@@ -2795,10 +2871,10 @@ The everyday wording and the changed keys also mean that these results
 cannot be compared directly with Table~\ref{tab:structpilot}.
 
 For the design principles, this section shows the narrow task at
-work: the small model reads the message and decides, while the code
+work: the SLM reads the message and decides, while the code
 fills the usual settings, resolves clock times and checks feasibility,
 and the MPC plans. With this division Gemma 4 E4B, a model that runs on
-a consumer GPU in about ten seconds, answered as the cloud model did on
+a consumer GPU in about ten seconds, answered as the cloud LLM did on
 19 of 22 test plans and on all 14 development plans, and every plan it
 committed was delivered on the real day as well as the exact parameters
 allowed. Model size alone does not predict the result: Ministral 3 8B,
@@ -2810,7 +2886,7 @@ the largest local model, was the least useful, because it never acted.
 The Configurator pilot tested the riskiest part of SQ2, configuring the
 optimiser: whether a language-model Configurator sets the MPC better
 than a deterministic auto-tuner with the same history, first with the
-cloud model and then with a small model on local hardware. Over eight weeks (7 March to 1 May 2016), before each week
+cloud LLM and then with an SLM on local hardware. Over eight weeks (7 March to 1 May 2016), before each week
 the Configurator (GPT-6 Luna) read two weeks of history, backtested
 candidate settings and proposed a PV derating and a battery reserve; the
 harness applied them only if their backtest was not worse than the
@@ -2841,7 +2917,7 @@ Perfect foresight & 14.25 & 100\,\% & \\
 With GPT-6 Luna, the Configurator saved more than the expert setting
 (4.15 against 3.52\,EUR); it kept a derating of 0.8 for four weeks and
 0.75 after that, while the auto-tuner switched between 0.6 and 0.8 as
-the last two weeks changed and saved 1.91\,EUR. The cloud model cost
+the last two weeks changed and saved 1.91\,EUR. The cloud LLM cost
 USD 0.003 in total and took about 30\,s and five tool calls a week,
 most of it in the backtests. In a one-week test, a setting tuned on
 another single week did worse than the default, so the tuned reference
@@ -2849,14 +2925,14 @@ must always be chosen on separate weeks.
 
 The same eight weeks were then run with Gemma 4 E4B as Configurator, on
 the laptop. It saved 2.87\,EUR, 82\,\% of the expert setting's saving
-and 1.28\,EUR less than the cloud model, but more than the auto-tuner.
+and 1.28\,EUR less than the cloud LLM, but more than the auto-tuner.
 It started at a derating of 0.9 and lowered it step by step to 0.75,
-the cloud model's setting, by the seventh week; it took about 33 seconds
+the cloud LLM's setting, by the seventh week; it took about 33 seconds
 and four tool calls a week. The backtest gate rejected two of its
-proposals and one of the cloud model's, and no call failed. A weekly
-task that may take minutes suits a small local model. Each system ran
-once on one house, so the pilot shows that a small model can configure
-the MPC, not how it ranks against the cloud model. The language models
+proposals and one of the cloud LLM's, and no call failed. A weekly
+task that may take minutes suits a local SLM. Each system ran
+once on one house, so the pilot shows that an SLM can configure
+the MPC, not how it ranks against the cloud LLM. The language models
 beat the auto-tuner by keeping stable settings, which the backtest gate
 encourages, rather than by knowing more; a deterministic tuner with a
 longer history or a penalty on changes is therefore a fair test of
@@ -2899,7 +2975,7 @@ Perfect foresight & 12.95 & 5.18 & 3.25 \\
 
 On the main house the spring result did not repeat: the auto-tuner
 saved more than both language models (3.35 against 3.00\,EUR for Gemma
-and 2.82 for the cloud model), and the expert setting saved most
+and 2.82 for the cloud LLM), and the expert setting saved most
 (3.79\,EUR). On \texttt{residential6} the language models chose the
 best MPC settings (0.62 and 0.56\,EUR against 0.25 for the auto-tuner),
 but rules that charge the battery from surplus PV and discharge it on
@@ -2908,16 +2984,15 @@ demand saved 2.10\,EUR, more than any MPC setting. On
 default and of the rules, and the language models and the auto-tuner
 chose almost the same deratings. In a home with only PV and a battery
 there is little for the MPC to plan, and the settings matter less than
-in the main house with its heat pump and car. Gemma and the cloud model
+in the main house with its heat pump and car. Gemma and the cloud LLM
 were within 0.2\,EUR of each other on every house, and on none did a
 language model save clearly more than the auto-tuner. The backtest gate
 rejected one proposal of each model; Gemma took 18 to 39\,s and about
-four to five tool calls a week on the laptop's GPU, and the cloud model
+four to five tool calls a week on the laptop's GPU, and the cloud LLM
 28 to 41\,s and USD 0.003 per house for the eight weeks. The advantage
-over the auto-tuner in spring therefore depended on the weeks: a small
-model configured the MPC about as well as the cloud model and the
+over the auto-tuner in spring therefore depended on the weeks: an SLM configured the MPC about as well as the cloud LLM and the
 auto-tuner in autumn, not better than the auto-tuner, and less well
-than the cloud model in spring.
+than the cloud LLM in spring.
 
 \section{Speed on local hardware}
 \label{sec:edgebench}
@@ -2969,8 +3044,7 @@ For local inference first, the laptop's speeds are encouraging; the
 household device decides whether they hold. Most plans are given hours before they matter, so a local
 answer within a minute or two is acceptable, and plans due sooner can
 go to the fallback. A Raspberry Pi~5 is expected to be slower than the
-laptop's CPU, because memory bandwidth decides the speed of small
-models on edge boards \parencite{islam2025}; whether it stays within a
+laptop's CPU, because memory bandwidth decides the speed of SLMs on edge boards \parencite{islam2025}; whether it stays within a
 usable time is what the measurements on the household devices show
 (EC5).
 
@@ -2981,7 +3055,7 @@ The first run with EMHASS as the gateway's optimiser checked that the
 Household Assistant works with it unchanged. EMHASS 0.18.4
 \parencite{emhass}, without Home Assistant, and the Assistant's harness
 with its tools and checker ran in two containers limited to a Raspberry
-Pi~5's four cores and 8\,GB; the small model, Gemma 4 E4B, ran on the
+Pi~5's four cores and 8\,GB; the SLM, Gemma 4 E4B, ran on the
 laptop's GPU, to separate the question of whether the parts work
 together from the question of speed (Section~\ref{sec:onedevice}).
 Only the optimiser behind the planning tool changed: the harness sent
@@ -3039,8 +3113,7 @@ against 188\,s per plan), because the fourth core was left to EMHASS
 and the harness instead of being contested. On two physical cores with
 two threads each, an earlier run of the same test gave almost the same
 times (174 and 193\,s per plan) and the same right decisions, which fits
-the finding that memory bandwidth, not the number of cores, limits small
-models on such hardware \parencite{islam2025}.
+the finding that memory bandwidth, not the number of cores, limits SLMs on such hardware \parencite{islam2025}.
 
 A plan took two to four minutes, about five times the 39\,s of
 Table~\ref{tab:edgebench}, because the Household Assistant is a ReAct
@@ -3076,7 +3149,7 @@ runs per model, in the four set-ups of the model layer, and its results
 stay exploratory.
 
 The Configurator is evaluated on held-out weeks of three houses against
-the auto-tuner and the cloud model. These weeks and the year simulation
+the auto-tuner and the cloud LLM. These weeks and the year simulation
 keep PuLP and CBC: the auto-tuner and the backtests try ten settings on
 every day, so each run simulates thousands of days, which would take
 days of computing through EMHASS's interface. The Household Assistant's
@@ -3111,7 +3184,7 @@ results.
 \toprule
 Criterion & Threshold & Result (source) & Verdict \\
 \midrule
-EC1 & best small model within 0.10 of the cloud LLM on constraint recall and decision accuracy & decision accuracy 0.86 against 0.95, a gap of 0.09; recall 0.83 against 1.00, a gap of 0.17 (Table~\ref{tab:reactgateway}) & met on decisions, not met on recall \\
+EC1 & best SLM within 0.10 of the cloud LLM on constraint recall and decision accuracy & decision accuracy 0.86 against 0.95, a gap of 0.09; recall 0.83 against 1.00, a gap of 0.17 (Table~\ref{tab:reactgateway}) & met on decisions, not met on recall \\
 EC2 & household requirements met on more than 90\,\% of feasible committed house-days & 9 of 9 feasible committed plans met (Table~\ref{tab:reactgateway}) & met, on 9 plans \\
 EC3 & with the checker and the cloud fallback, decision accuracy within 0.10 of the LLM's, fallback on at most 20\,\% of plans & not run with the present design; in the earlier structured-call design 0.95 against 0.86, fallback on 9\,\% of plans (Table~\ref{tab:structpilot}) & not assessed on the present design \\
 EC4 & Configurator at most 0.20\,EUR per week costlier than the auto-tuner and the LLM & held-out weeks are part of the registered evaluation (Section~\ref{sec:registered}); pilot weeks in Section~\ref{sec:configpilot} & not assessed (registered) \\
@@ -3127,14 +3200,14 @@ through the MPC, while code fills in the household's usual settings,
 resolves clock times and checks feasibility
 (Section~\ref{sec:reactpilot}). Gemma 4 E4B then decided 19 of the 22
 test plans and all 14 development plans correctly, against 21 and 14
-for the cloud model (Table~\ref{tab:reactgateway}). It read the plans
-less completely than the cloud model (item precision 0.86 and recall
+for the cloud LLM (Table~\ref{tab:reactgateway}). It read the plans
+less completely than the cloud LLM (item precision 0.86 and recall
 0.83, against 1.00 and 1.00), but every plan it committed was delivered
 on the real day as well as the exact parameters allowed, for 0.05\,EUR
 more over 12 plans. Its remaining errors were about vague
 words: it asked about ``nice and warm'' when the message gave the
 temperatures, and it guessed ``by lunchtime'' and ``the weekend''
-instead of asking. The other small models confirm that the choice of
+instead of asking. The other SLMs confirm that the choice of
 model matters more than its size: Gemma 4 E2B, small enough for a 4\,GB
 board, decided 17 correctly, while Ministral 3 8B never called the
 planning tool and asked on every plan, and Nemotron 3 Nano failed on a
@@ -3144,13 +3217,13 @@ code were partly shaped by the test plans themselves, and one plan is
 difference; plans written by households would settle it
 (Section~\ref{sec:future}).
 
-The earlier iterations show where a small model stands against the
-cloud model and what the checks add (Section~\ref{sec:planpilot},
+The earlier iterations show where an SLM stands against the
+cloud LLM and what the checks add (Section~\ref{sec:planpilot},
 Table~\ref{tab:structpilot}). With one structured call and plans in
 exact wording, Gemma 4 E4B extracted the plans' items with a precision
 of 1.00 and a recall of 0.87, against 1.00 and 0.96 for GPT-6 Luna, and
 decided as often correctly whether to commit or to ask (0.86 each). The
-cloud model asked needlessly, while Gemma's errors were two answers that
+cloud LLM asked needlessly, while Gemma's errors were two answers that
 failed validation and one ambiguous plan it committed. The
 deterministic checker turned the failed answers into questions and
 raised Gemma to 0.95; the error left is an ambiguity that no rule on the
@@ -3161,19 +3234,18 @@ committed, at the same cost as the exact parameters; the plan it missed
 cannot be met by any system (Section~\ref{sec:looppilot}). These are single runs on 22 plans, in
 which a difference of one or two plans is within the noise.
 
-The answer from the pilots is partly positive. A well chosen small
-model, inside deterministic checks and rules in code, comes within two
+The answer from the pilots is partly positive. A well chosen SLM, inside deterministic checks and rules in code, comes within two
 of 22 plans of a cloud LLM on the commit-or-ask decision (EC1 met on
 decisions) and delivers the plans it commits as well as exact
 parameters do (EC2), but it finds fewer of the plans' requirements
-than the cloud model (EC1 not met on recall), and what the checks and
+than the cloud LLM (EC1 not met on recall), and what the checks and
 the fallback add to the present design is not measured (EC3). Size
 alone is not enough: Ministral 3 8B, as large as Gemma, asked the
 household needlessly on most plans in both designs, an error the
 checker cannot correct, so the model has to be chosen on the task. The
 smaller Gemma 4 E2B decided 17 of the 22 plans correctly, so a smaller
 model is usable at some loss of accuracy. This agrees with \textcite{belcak2025}, who argue that
-narrow, repeated tasks suit small models, and with
+narrow, repeated tasks suit SLMs, and with
 \textcite{elmakroum2026}, where model size mattered most for the
 open-ended task of coordinating all appliances: here the open-ended
 part, the schedule, is left to the MPC, and the model only states the
@@ -3182,16 +3254,16 @@ household's requirements.
 \textit{SQ2, configuring an optimiser.} As Configurator over eight
 spring weeks, Gemma 4 E4B saved 2.87\,EUR, more than the auto-tuner
 with the same two weeks of history (1.91\,EUR), which chased the last
-two weeks, but less than the expert setting (3.52) and the cloud model
+two weeks, but less than the expert setting (3.52) and the cloud LLM
 (4.15; Table~\ref{tab:configpilot}). On three houses in autumn the
-advantage over the auto-tuner did not hold: Gemma and the cloud model
+advantage over the auto-tuner did not hold: Gemma and the cloud LLM
 were within 0.2\,EUR of each other on every house, the auto-tuner saved
 more than both on the main house, and in the two homes with only PV and
 a battery no setting gained much (Table~\ref{tab:confighouses}). A
-weekly task that may take minutes suits a small local model even on
-slow hardware. The answer from the pilots is that a small model configures
+weekly task that may take minutes suits a local SLM even on
+slow hardware. The answer from the pilots is that an SLM configures
 the MPC about as well as an automatic tuner with the same history, not
-better, and in one of the two seasons less well than the cloud model;
+better, and in one of the two seasons less well than the cloud LLM;
 its advantage in spring came from stable settings, not from anything a
 larger model knows. Whether the language model adds more than such a
 rule is what EC4 tests.
@@ -3201,10 +3273,10 @@ rule is what EC4 tests.
 needed about 3\,s per plan, on four CPU threads 39\,s on average and
 72\,s at the 95th percentile (Table~\ref{tab:edgebench}). As a ReAct
 agent with tools, Gemma needed about 10\,s per plan on the GPU, against
-7\,s for the cloud model, which cost USD 0.008 for all 22 plans
+7\,s for the cloud LLM, which cost USD 0.008 for all 22 plans
 (Section~\ref{sec:reactpilot}). A Raspberry
 Pi~5 is expected to be slower still, since memory bandwidth decides the
-speed of small models on edge boards \parencite{islam2025}, so a plan
+speed of SLMs on edge boards \parencite{islam2025}, so a plan
 may take minutes there. On four laptop cores shared with EMHASS, the
 Household Assistant already took two to four minutes per plan, while
 the replans and control steps on the same cores stayed under a second
@@ -3218,7 +3290,7 @@ and with the fallback switched off the HEMS asks the household instead.
 The energy and money that local inference costs are left to the registered evaluation on the household device (Section~\ref{sec:registered}); the pilots give the time per plan only.
 
 \textit{RQ.} Taken together, the pilots suggest three design principles
-for a smart home energy management system with small language models on
+for a smart home energy management system with SLMs on
 local hardware. First, give the model narrow tasks: it interprets plans
 and chooses settings, while the MPC schedules and the control layer
 switches the devices; in the planning pilot, agents that planned
@@ -3228,16 +3300,16 @@ that code can apply exactly, such as the usual settings and the reading
 of clock times, is taken out of the model's task
 (Section~\ref{sec:reactpilot}). Second, put deterministic checks
 around the model: the checker, the backtest gate and the control layer
-decide what takes effect, so that a wrong answer of the small model
+decide what takes effect, so that a wrong answer of the SLM
 becomes a question or a kept setting instead of a wrong action; in the
 earlier structured-call design the checker turned Gemma's two failed
 answers into questions, and what it adds to the present design is not
 measured (Table~\ref{tab:verdicts}). Third, run locally first and use
 the cloud only as an optional fallback. This split resembles that of
 \textcite{dong2025}, where a local model reads the user's intent and a
-cloud model writes the commands; here the commands come from the
-optimiser, and the cloud model is needed only when the local answer
-fails. Under these principles, the small model came close to the cloud
+cloud LLM writes the commands; here the commands come from the
+optimiser, and the cloud LLM is needed only when the local answer
+fails. Under these principles, the SLM came close to the cloud
 LLM in reading plans, and in configuring the MPC in one of the two
 seasons tested. Whether it configures the MPC as well on held-out weeks
 and runs fast enough on household hardware is the question of the
@@ -3276,8 +3348,7 @@ What changes is the size and kind of the optimisation (job dependencies
 and minimum run times), the cost structure (peak demand charges and
 contracts often matter more than spot prices), security and
 confidentiality of production data, and the user, an operator or energy
-manager who needs a record of each decision. The case for a small
-local model is stronger at a plant than in a home: production plans are
+manager who needs a record of each decision. The case for a local SLM is stronger at a plant than in a home: production plans are
 confidential, and a site can host a local server larger than a
 household device, so the speed limits of Section~\ref{sec:edgebench}
 matter less. Exploratory prototypes on an electronics factory week from
@@ -3297,7 +3368,7 @@ The evidence is narrow. All pilots used one house in Konstanz
 22 plans written by the author with answer keys by the author, and one
 run per configuration; the checker's rules were tested on the same 22
 plans, and two rules of the present design came from errors seen on
-them. With 22 plans, one plan is 4.5 percentage points. Small models
+them. With 22 plans, one plan is 4.5 percentage points. SLMs
 answer differently from run to run: the same model on the same plans
 reached a decision accuracy of 0.82 on the GPU and 0.64 on the CPU. The
 closed loop ran only the plans that should be committed, because the
@@ -3317,7 +3388,7 @@ dynamic tariff, and no household used the system.
 
 The models and the hardware add further limits. The local models ran
 through Ollama with 4-bit quantisation, so a different runtime or
-quantisation may change both accuracy and speed, and the cloud model
+quantisation may change both accuracy and speed, and the cloud LLM
 has no dated snapshot. The speeds in Chapter~\ref{ch:results} are
 the laptop's; the household device is measured separately
 (Section~\ref{sec:edgebench}). The output schema cannot
@@ -3346,7 +3417,7 @@ which this thesis leaves out.
 \item \textit{Smaller and faster models.} The smaller models were
 less accurate: Gemma 4 E2B decided 17 of the 22 plans correctly,
 Ministral 3 3B 15, and Nemotron 3 Nano 4B, which reasons before it
-answers, 12 at 26 seconds per plan; fine-tuning or distilling a small model on the
+answers, 12 at 26 seconds per plan; fine-tuning or distilling an SLM on the
 plan schema could give the commit-or-ask decision without the reasoning
 time, so that a 4\,GB gateway board could run it.
 \item \textit{Richer schema and checker.} Constraints for conflicts the
@@ -3373,8 +3444,7 @@ Households with PV, a battery, a heat pump and an electric car can save
 money by shifting energy use, but the optimiser that does so needs
 their plans for the day and settings that suit their house. Today an
 expert sets both, or the household gives up the saving. This thesis
-asked how a smart home energy management system can use small language
-models on local hardware, the home's energy gateway, to interpret
+asked how a smart home energy management system can use SLMs on local hardware, the home's energy gateway, to interpret
 households' plain-language plans and configure the optimiser reliably.
 It combined a
 scoping review of the literature with Design Science Research and built a
@@ -3387,16 +3457,16 @@ control layer switches the devices, and a cloud LLM serves as the
 reference and as an optional fallback.
 
 The exploratory pilots give the following answer. On interpreting
-household plans, the best small model, Gemma 4 E4B, built as a ReAct
+household plans, the best SLM, Gemma 4 E4B, built as a ReAct
 agent that reads the home's data and plans through the MPC, decided 19
-of 22 plans in everyday wording correctly against the cloud model's 21,
+of 22 plans in everyday wording correctly against the cloud LLM's 21,
 and the plans it committed met the household's requirements as often
 as exact parameters did. The earlier design iterations showed where a
-small model stands and what helps: it read the plans nearly as well as
-the cloud model and decided as often correctly, and a deterministic
+SLM stands and what helps: it read the plans nearly as well as
+the cloud LLM and decided as often correctly, and a deterministic
 checker that turns failed answers into questions raised its decision
-accuracy from 0.86 to 0.95, against the cloud model's 0.86. On configuring the
-optimiser, the same small model saved about as much as the cloud model
+accuracy from 0.86 to 0.95, against the cloud LLM's 0.86. On configuring the
+optimiser, the same SLM saved about as much as the cloud LLM
 on three houses in autumn but less in spring; it beat a deterministic
 auto-tuner with the same history in spring but not in autumn. On local hardware, the optimiser takes a tenth of a
 second and the language model is the bottleneck: seconds per plan on a
@@ -3408,7 +3478,7 @@ decided 17 of the 22 plans correctly and the others 15 or fewer.
 The thesis contributes design knowledge for this class of systems:
 give the language model narrow tasks and leave the schedule and the
 switching to deterministic parts; let a checker and a backtest gate
-decide what takes effect, which in the pilots turned the small model's
+decide what takes effect, which in the pilots turned the SLM's
 failed answers into questions instead of wrong commits; and run the
 model locally first, with the
 cloud only as a fallback that the household can switch off. It also
@@ -3417,7 +3487,7 @@ answer keys, and a protocol for comparing small and large models on
 both tasks. The answers come from pilots that used mostly one house,
 plans written by the author and one run per configuration. The registered evaluation is set up to test the Configurator on held-out weeks of three houses and the speed on a household device, a Raspberry Pi~5 or a mini
 PC; reading plans stays exploratory until it is tested on plans written
-by households. The thesis therefore shows that small language models on local hardware are
+by households. The thesis therefore shows that SLMs on local hardware are
 a realistic option for the two tasks of its title, not that they are
 sufficient.
 
