@@ -132,7 +132,6 @@ Hoan Le
 \item[CPU] Central Processing Unit
 \item[DSR] Design Science Research
 \item[DWD] German Weather Service (Deutscher Wetterdienst)
-\item[EC] Evaluation Criterion (EC1 to EC5)
 \item[EEG] Renewable Energy Sources Act (Erneuerbare-Energien-Gesetz)
 \item[EMHASS] Energy Management for Home Assistant
 \item[EnWG] Energy Industry Act (Energiewirtschaftsgesetz)
@@ -154,7 +153,6 @@ Hoan Le
 \item[OPSD] Open Power System Data
 \item[PRISMA-ScR] Preferred Reporting Items for Systematic reviews and Meta-Analyses extension for Scoping Reviews
 \item[PV] Photovoltaic (rooftop solar panels)
-\item[R] Requirement (R1 to R6)
 \item[ReAct] Reasoning and Acting
 \item[REST] Representational State Transfer
 \item[RQ] Research Question
@@ -163,29 +161,6 @@ Hoan Le
 \item[TOPS] Tera Operations Per Second (of an AI accelerator)
 \item[VAT] Value-Added Tax
 \item[VPN] Virtual Private Network
-\end{description}
-
-% ── TERMS ────────────────────────────────────────────────────────────────────
-\unnumberedchapter{Terms}
-
-\begin{description}[leftmargin=5cm, style=nextline, font=\normalfont\bfseries, before=\raggedright]
-\item[Auto-tuner] A rule-based tuner that sets the same two parameters as the Configurator each week by a grid search over the past weeks, without a language model
-\item[Backtest gate] The harness step that applies a Configurator proposal only if its backtest on the past weeks is not worse than that of the current settings
-\item[Checker] The rules in code that check the requirements the model reads from a plan before the optimiser schedules them; a failed check becomes a question to the household
-\item[Cloud fallback] Sending a request to the cloud LLM only when the SLM's answer fails validation
-\item[Commit gate] The harness step that applies the schedule of the last \texttt{plan\_schedule} call only when the model commits and the checker found no problem in it
-\item[Commit or ask] The decision of the Household Assistant: apply the schedule (commit) or ask the household a question first
-\item[Configurator] The agent that sets the PV derating and the battery reserve (the charge kept at midnight) of the optimiser each week from the house's history
-\item[Control layer] The code that runs every 15 minutes between solves and switches the devices so that the planned grid exchange is held
-\item[Deterministic guard] The checker and control layer together: code that decides what takes effect, tested but not formally verified
-\item[Energy gateway] The small computer in the home (a Raspberry Pi~5 or a mini PC) on which the optimiser, the SLM, the harness and the control layer run
-\item[Expert-tuned EMHASS] EMHASS with the same two parameters set by hand, chosen once on exploratory weeks and frozen
-\item[Harness] The deterministic software around the model that runs its tool calls, checks them, returns the observations, limits the steps and decides whether an answer takes effect
-\item[House-day] One day of one house, the unit of the planning pilots
-\item[Household Assistant] The agent that turns a household's plan in plain language into requirements for the optimiser and commits or asks
-\item[Household plan] A message in which the household says what it needs, such as when the car must be charged or the washing done
-\item[Perfect foresight] The same optimisation run on the day's actual data instead of forecasts, the upper bound on the saving
-\item[Requirement] A constraint the optimiser must meet, read from a household plan (for example a charge level by a deadline)
 \end{description}
 
 % ── DECLARATION OF GENERATIVE AI ─────────────────────────────────────────────
@@ -222,13 +197,6 @@ by the grid operator. The HEMS runs on a home energy gateway, the device
 in the meter cabinet or on the home network that reads the smart meter
 and talks to the devices.
 Figure~\ref{fig:homesystem} shows such a system.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{attachments/gateway/home_energy_system.png}
-\caption{A home energy system and its controller.}
-\label{fig:homesystem}
-\end{figure}
 
 The components and their names follow \textcite{avepower2026}.
 Power from the generators, the battery, the grid and the loads meets at
@@ -273,6 +241,13 @@ dynamic at the end of 2024 \parencite{energyauthority2025}, and from
 2029 an optional Finnish power charge bills the month's highest
 60-minute average power above 8\,kW \parencite{energyauthority2026}. The
 household's saving then depends on a HEMS that can act on the prices.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\textwidth]{attachments/gateway/home_energy_system.png}
+\caption{A home energy system and its controller.}
+\label{fig:homesystem}
+\end{figure}
 
 \textit{Planning by fixed rules leaves savings unused, and an optimiser
 needs an expert.} Typical systems follow rules such as ``charge the car
@@ -455,12 +430,14 @@ concludes.
 \chapter{Literature Review}
 \label{ch:lit}
 
-This chapter starts with the scoping review and then summarises the studies already read in the order
-of the thesis title: the optimisation and safe control that a smart
-home energy management system relies on (Section~\ref{sec:lithems}),
-language models that interpret household plans and configure an
-optimiser (Section~\ref{sec:litlm}, SQ1 and SQ2), and SLMs on local hardware (Section~\ref{sec:llmslm}, SQ3). The research
-gap closes the chapter with one gap for each sub-question.
+This chapter starts with the scoping review and then summarises the
+studies already read, from the application domain to the technology to
+the two together: home energy management and its optimisers
+(Section~\ref{sec:lithems}), SLMs and the agents built on them
+(Section~\ref{sec:llmslm}), and SLMs in home energy management
+(Section~\ref{sec:litlm}), where the studies behind SQ1 to SQ3 meet.
+The research gap closes the chapter with one gap for each
+sub-question.
 
 \section{Scoping review}
 \label{sec:slrreview}
@@ -499,33 +476,37 @@ Included & full texts that meet the criteria & 27 studies \\
 \end{tabularx}
 \end{table}
 
-The studies discussed in Sections~\ref{sec:lithems} to~\ref{sec:llmslm}
+The studies discussed in Sections~\ref{sec:lithems} to~\ref{sec:litlm}
 were read before the search, and the search found them as well
 (Section~\ref{sec:slr}).
 
-\section{Optimisation and safe control in smart home energy management}
+\section{Home energy management}
 \label{sec:lithems}
 
 This section describes what a home energy management system does
 (Section~\ref{sec:hemsdef}), the main open-source systems that run on a
-home gateway (Section~\ref{sec:hemstools}), how EMHASS compares with
-them (Section~\ref{sec:emhasscomp}), and how an optimiser that others
-configure is kept safe (Section~\ref{sec:optsafe}).
+home gateway (Section~\ref{sec:hemstools}) and how EMHASS, the
+optimiser of this thesis, compares with them
+(Section~\ref{sec:emhasscomp}).
 
-\subsection{Home energy management systems}
+\subsection{Smart home energy management systems}
 \label{sec:hemsdef}
 
 Smart home energy management systems (HEMS) schedule household loads, storage
 and generation against prices and comfort requirements; reviews classify
 the methods into rule-based control, mathematical optimisation, MPC and
-heuristics \parencite{beaudin2015}. A HEMS has three parts: it measures
+heuristics \parencite{beaudin2015}.
+
+A HEMS has three parts: it measures
 the home (meters, the PV inverter, the battery, the car's charge),
 forecasts what comes next (solar power, load, prices), and decides when
 the controllable devices run, which it then switches directly or
 through a home automation platform. The controllable devices are the
 ones whose timing can move: an EV charger, a home battery, a heat pump
 or water heater whose heat can be stored, and appliances such as a
-dishwasher or washing machine that must finish by a deadline. MPC re-solves an optimisation over a
+dishwasher or washing machine that must finish by a deadline.
+
+MPC re-solves an optimisation over a
 receding horizon with updated forecasts. Against a rule-based strategy,
 a centralised MPC lowered the energy cost of a PV and battery home by
 13.5\,\% \parencite{seal2019}. Under realistic uncertainty in weather,
@@ -545,13 +526,16 @@ add-ons \parencite{homeassistant}. \textit{openHAB}, another automation
 platform, connects to price, solar-forecast and charger services
 through bindings, and the household writes rules that act on them; its
 newest add-on searches a forecast for the cheapest window to run one
-device \parencite{openhab}. \textit{evcc} charges electric cars from
+device \parencite{openhab}.
+
+\textit{evcc} charges electric cars from
 solar surplus and, with a dynamic tariff, plans a charge for the
 cheapest hours before departure; it also blocks or allows the home
 battery's discharge by rules and can switch a heat pump through its
 SG-Ready input. Its documentation describes it as rule-based and
 deterministic, and an optimiser that plans across devices is an
 experimental, sponsor-only option \parencite{evcc}.
+
 \textit{OpenEMS}, from the OpenEMS Association, runs on an industrial
 gateway or a Raspberry Pi and controls batteries, inverters, chargers
 and heat pumps through controllers that are mostly rules (peak shaving,
@@ -586,7 +570,31 @@ generation, household load, prices); Home Assistant automations call
 its REST interface to run an optimisation; and it publishes the
 schedule back as Home Assistant sensors, which further automations use
 to switch the devices at the planned times. Its configuration has 125
-settings in version 0.18.4.
+settings in version 0.18.4. Figure~\ref{fig:emhassio} shows what EMHASS takes in and what it
+returns.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{attachments/gateway/emhass_io.png}
+\caption{Inputs and outputs of EMHASS, adapted from its documentation, with its logo \parencite{emhass}.}
+\label{fig:emhassio}
+\end{figure}
+
+Its MPC mode is a single action, \texttt{naive-mpc-optim}, which the
+documentation itself calls an informal, naive form of an MPC controller
+\parencite{emhass}. One call solves one optimisation over the
+prediction horizon, which must be at least five time steps long. It
+starts from the state given with the request, such as the battery's
+charge now and its target charge at the end of the horizon, and uses
+the forecasts passed in the call as they are, without a model of their
+uncertainty, unlike the stochastic MPC of \textcite{blonsky2022}.
+EMHASS keeps no state between calls and does not repeat the
+optimisation by itself. The receding horizon comes from the caller: a
+Home Assistant automation calls the action again at a fixed interval
+(the documentation suggests a short one, such as five minutes), each
+new plan replaces the last, and only its first step is applied. In this
+thesis the harness takes the place of that automation and calls the
+action every hour (Section~\ref{sec:mpc}).
 
 \begin{table}[htbp]
 \caption{Open-source HEMS that run on a home gateway.}
@@ -621,251 +629,18 @@ house as a whole, and the genetic algorithms of OpenEMS and EOS give no
 guarantee of an optimal schedule and plan fewer kinds of device or do
 not control them.
 
-\subsection{Configuring an optimiser safely}
-\label{sec:optsafe}
-
-The gap between such tools and households is
-configuration, in two senses. The optimiser must be told the household's
-requirements (when the car leaves, how warm the house must be), and its
-own settings (how far to trust the forecasts, how much battery charge
-to hold back) must be tuned to the house; systems that ask households
-for either are perceived as too complicated \parencite{tuomela2021}.
-These are the two tasks of this thesis: interpreting household plans
-gives the optimiser its requirements, and configuring the optimiser
-chooses its settings.
-
-An optimiser that is configured by someone else, or by a language model,
-needs a guard against bad settings. The Simplex architecture runs a
-high-performance but unverified controller inside an envelope of a
-simple, verified controller that takes over when the unverified one
-would leave the safe region \parencite{sha2001}. The deterministic checker and control layer of the HEMS take the place of Simplex's verified controller: a deterministic guard around the language-model agents. Unlike in Simplex, the guard is tested on the pilot plans and days, not formally verified, so it keeps the model away from the devices but does not prove that the system is safe.
-
-\section{Language models that interpret plans and configure optimisers}
-\label{sec:litlm}
-
-This section first describes artificial intelligence (AI) agents
-(Section~\ref{sec:aiagents}) and
-the ReAct framework, the way of building them that most of the studies
-below and this thesis use (Section~\ref{sec:react}), and then how
-language models interpret plans and configure optimisers in home energy
-management (Section~\ref{sec:lmhems}).
-
-\subsection{AI agents}
-\label{sec:aiagents}
-
-An AI agent built on a language model uses the model as its central
-controller: instead of answering a single prompt, it perceives its
-environment, decides what to do and acts on it, step after step,
-towards a goal \parencite{wang2024}. In their survey of such agents,
-\textcite{wang2024} describe them with four modules: a \textit{profile}
-that sets the agent's role, a \textit{memory} of past steps and
-observations, a \textit{planning} module that breaks a task into steps,
-and an \textit{action} module that turns the agent's decisions into
-actions, often calls to tools or other models. An agent can plan
-without feedback, writing the whole plan at once, or with feedback,
-revising the plan after each action; planning with feedback handles
-complex, multi-step tasks better but needs a more careful design.
-In this thesis, an agent's profile is its system prompt
-(Table~\ref{tab:prompts}), its memory is the conversation of one event,
-and its actions are the tool calls of the harness; its planning follows
-the ReAct framework, described next.
-
-\subsection{The ReAct framework}
-\label{sec:react}
-
-ReAct is a framework for building the planning and action modules of
-such an agent as one loop, so that the agent plans with feedback from
-its environment \parencite{wang2024}. A ReAct agent alternates between reasoning and acting
-\parencite{yao2023}. In each step the language model writes a short
-reasoning trace, a thought about what it knows and what to do next, and
-then takes an action: it calls a tool, such as a database query, a
-search or an optimiser, and reads the result, an observation, before
-the next step. The loop ends when the model gives its final answer.
-
-The reasoning traces build on chain-of-thought prompting
-\parencite{wei2022}. A chain of thought is a series of intermediate
-reasoning steps written in natural language before the final answer.
-When the examples in a prompt show such steps, an LLM
-writes its own steps before answering, and this improved its results on
-arithmetic, commonsense and symbolic reasoning tasks. In that study the
-gain appeared only in models of about 100 billion parameters; smaller
-models wrote fluent but illogical chains and gained nothing. A chain of thought also uses only what the model already knows:
-nothing outside the model checks a wrong fact or a slip in an early
-step, so the error is carried into the answer. \textcite{yao2023}
-introduced ReAct because reasoning of this kind and acting had been
-studied apart. In ReAct
-the reasoning helps the model plan, track and update its steps and
-handle exceptions, and the actions let it gather information from
-outside. On question answering and fact verification, looking facts up
-through an interface reduced the hallucination and the propagation of
-errors that reasoning alone suffered from; on two interactive
-decision-making benchmarks, ReAct with one or two examples in the prompt
-outperformed imitation and reinforcement learning methods; and its
-steps were easier for people to follow than those of agents without
-reasoning traces.
-
-Today the loop usually runs through the function-calling interface of a
-language model: the model chooses a tool and its arguments in a
-structured format, and code runs the tool. In a home energy management
-system, native function calling was more reliable than actions parsed
-from the model's text \parencite{jonah2026}. The pattern suits a HEMS
-for two reasons: the model does not compute a schedule itself but calls
-an optimiser for it, and every action and its result is logged, so each
-step can be checked. Its weakness is that the model still decides which
-tools to call, with which arguments, and when to stop; the loop itself
-does not catch a wrong or missing call. This is why the studies below,
-and the HEMS of this thesis, place deterministic checks around the agent
-(Section~\ref{sec:agents}).
-
-ReAct describes only the loop inside the agent, what the model writes
-at each step. It leaves open who carries out an action, which actions
-are allowed and when the loop must stop. In this thesis that is the
-work of the \textit{harness}, the deterministic software around the
-model. The harness carries out each tool call the model chooses, checks
-its arguments and returns the tool's result, or the reason a call was
-refused, as the next observation; it limits the number of steps; and it,
-not the model, decides whether the final answer takes effect. The model
-thus proposes inside the loop and the harness decides outside it
-(Figure~\ref{fig:reactharness}), as a trusted controller guards an
-untrusted one in the Simplex pattern (Section~\ref{sec:optsafe}). The
-word harness is common in practice for the code that runs a
-language-model agent but has no settled definition in the literature;
-this thesis uses it only in the sense given here.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.9\textwidth]{attachments/gateway/react_harness.png}
-\caption{The ReAct loop of the model and the harness around it.}
-\label{fig:reactharness}
-\end{figure}
-
-A run of the Household Assistant of this thesis shows the loop
-(Section~\ref{sec:reactpilot}). One pilot plan, sent at 20:00 on 12
-January 2016 with the car at 30\,\%, reads ``Usual charge for
-tomorrow, but no power from the grid tonight.'' With Gemma 4 E4B the
-agent took three steps. First it acted twice to observe: it called
-\texttt{get\_home\_state} and \texttt{get\_prices} to read the car's
-charge, the home battery and the night's prices. Then it called the
-planning tool with one requirement, the usual 80\,\% by 07:30 the next
-morning, charging from 20:00; the tool read the requirement back in
-words and returned the optimiser's schedule, which drew power from the
-grid overnight. Finally, comparing that observation with the message,
-it did not commit the plan but asked the household whether the car
-should charge from the home battery alone, even if it then did not
-reach 80\,\% by the morning, which is the answer the plan's key
-expects.
-
-\subsection{Language models in home energy management}
-\label{sec:lmhems}
-
-Language models are used in smart home energy management in three
-roles: interpreting plans and scheduling loads, which relate to SQ1,
-and configuring an optimiser, which relates to SQ2. \textit{Interpreting
-plans}, they translate what a household says into the inputs of an
-optimiser. \textcite{michelon2025} combine ReAct with few-shot
-prompting to extract the parameters a HEMS needs and report an average
-parameter retrieval accuracy of 88\,\%. \textcite{sanguinetti2025} map
-natural-language appliance preferences onto optimisation constraints
-for household batteries in an energy community. \textit{Scheduling},
-agents plan loads themselves. \textcite{elmakroum2026} coordinate
-several appliances with a ReAct orchestrator and specialist agents;
-\textcite{jonah2026} compare tool-calling agents on half-hourly prices
-and find that native function calling outperforms text-parsed actions
-and that low cost does not guarantee feasible behaviour, so they
-recommend a deterministic validator before any device is switched.
-Multi-agent designs for home and building energy management are
-appearing \parencite{jung2026,yang2025,liu2025}, and
-\textcite{zhang2024} use a language model to make building control
-interpretable. Across these studies, reliability came
-from what surrounds the model (a validator, a solver, a fixed schema)
-rather than from the model alone.
-
-\textit{Configuring an optimiser}, language models choose the settings
-of a control method instead of its inputs. \textcite{raghavan2025} pair
-a zero-shot agent with MPC in a home, and the review's screening found
-first studies that automate MPC for buildings with language-model
-agents. None of the studies reviewed compares such an agent with a deterministic tuner
-that sees the same history, or runs it on a local SLM.
-
-The interpreting role has a counterpart outside the energy domain, where
-language models write whole optimisation models. The NL4Opt competition
-defined the task of turning a word problem into an optimisation model
-\parencite{ramamonjison2023}. OptiMUS formulates and solves
-mixed-integer linear programmes from natural-language descriptions with
-a language-model agent that writes and debugs solver code
-\parencite{ahmaditeshnizi2024}, and Chain-of-Experts divides the
-formulation among cooperating expert agents \parencite{xiao2024}. These
-works generate the whole model; this thesis keeps a fixed, hand-written and tested model and lets the agent set only its constraints and parameters.
-
-\section{Small language models on local hardware}
+\section{Small language models and agents}
 \label{sec:llmslm}
 
-This section relates to SQ3. It places the thesis in physical and edge
-AI (Section~\ref{sec:edgeai}), describes what makes a language model
-small and how SLMs compare with large ones
-(Section~\ref{sec:slmdef}), the main families of SLMs
-(Section~\ref{sec:slmfamilies}) and the hardware they run on
-(Section~\ref{sec:slmhw}), and then the evidence on SLMs in
-home energy management (Section~\ref{sec:slmhems}).
-
-\subsection{Physical AI and edge AI}
-\label{sec:edgeai}
-
-\textit{Physical AI} is used for AI that senses and acts on the
-physical world. In the robotics literature the term is narrow:
-\textcite{miriyev2020} define it as the theory and practice of building
-nature-like intelligent robots, whose intelligence lies in their body
-as well as in their computation, in contrast to the digital AI of
-computers and phones. Industry uses it more broadly, for AI that lets
-autonomous machines such as factory robots and self-driving cars
-perceive, understand and act in the physical world
-\parencite{nvidiapai}. There is no agreed definition. This thesis uses
-the broad sense and places two narrower ideas under it
-(Table~\ref{tab:physicalai}); the grouping is the thesis's own, not one
-taken from the sources.
-
-\textit{Embodied AI} gives an agent a body, real or simulated, and lets
-it learn through interaction with its surroundings from its own point
-of view, rather than from curated images and text
-\parencite{duan2022}. Its typical tasks are a robot that navigates a
-room or answers questions about what it sees. \textit{Edge AI}, or edge
-intelligence, is defined by where the computation runs: on or near the
-devices that produce the data, rather than only in a cloud data centre.
-\textcite{zhou2019} grade it in six levels, from cloud intelligence to
-training and inference fully on the device, and list its benefits:
-low latency, energy efficiency, privacy, lower bandwidth use and
-awareness of the local context. They also name the trade-off: the more
-the device does itself, the less data travel over the internet, but the
-longer the computation takes on limited hardware and the more energy it
-uses there, so the right level depends on the application. For language
-models, on-device inference is cheaper, faster to respond and more
-private than the cloud but limited by the device's memory and compute
-\parencite{qu2025}.
-
-\begin{table}[htbp]
-\caption{Physical AI, embodied AI and edge AI.}
-\label{tab:physicalai}
-\small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
-\toprule
-Concept & Definition & Example & In this thesis \\
-\midrule
-Physical AI & AI that senses and acts on the physical world \parencite{nvidiapai}; in robotics, intelligent robots whose body is part of their intelligence \parencite{miriyev2020} & factory robots, self-driving cars & the HEMS acts on the home through its devices: charger, heat pump, battery, appliances \\
-Embodied AI & agents that learn by interacting with their surroundings through a body \parencite{duan2022} & a robot that navigates a room & not used: the HEMS has no body and does not learn by moving \\
-Edge AI & AI computed on or near the devices that produce the data \parencite{zhou2019,qu2025} & speech recognition on a phone, a camera that detects people & the SLM runs on the home gateway (level 3 of \textcite{zhou2019}: inference on the device, training in the cloud) \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-The HEMS of this thesis is edge AI that acts physically. Its language
-model runs on the household's gateway, on the third level of
-\textcite{zhou2019}: the model was trained in the cloud by its
-developer and answers on the device. It is not embodied: it does not
-move or learn from interaction, and it acts on the physical world only
-through the devices that the optimiser schedules and the control layer
-switches. The trade-off of \textcite{zhou2019} is the question of SQ3:
-whether the privacy and independence of answering on the gateway
-outweigh the longer time and the energy that the answer costs there.
+This section describes what makes a language model small and how SLMs
+compare with large ones (Section~\ref{sec:slmdef}), the main families
+of SLMs (Section~\ref{sec:slmfamilies}), the hardware they run on
+(Section~\ref{sec:slmhw}) and how this places the thesis in physical and
+edge AI (Section~\ref{sec:edgeai}). It then describes artificial
+intelligence (AI) agents built on language models
+(Section~\ref{sec:aiagents}) and the ReAct framework, the way of
+building them that most of the studies of Section~\ref{sec:litlm} and
+this thesis use (Section~\ref{sec:react}).
 
 \subsection{Small and large language models}
 \label{sec:slmdef}
@@ -1044,7 +819,264 @@ less energy per generated token. For this thesis the same contrast
 appears on the laptop: a plan took 3.3\,s with the model on the GPU and
 39\,s on average on four CPU threads (Section~\ref{sec:edgebench}).
 
-\subsection{Small language models in home energy management}
+\subsection{Physical AI and edge AI}
+\label{sec:edgeai}
+
+\textit{Physical AI} is used for AI that senses and acts on the
+physical world. In the robotics literature the term is narrow:
+\textcite{miriyev2020} define it as the theory and practice of building
+nature-like intelligent robots, whose intelligence lies in their body
+as well as in their computation, in contrast to the digital AI of
+computers and phones. Industry uses it more broadly, for AI that lets
+autonomous machines such as factory robots and self-driving cars
+perceive, understand and act in the physical world
+\parencite{nvidiapai}. There is no agreed definition. This thesis uses
+the broad sense and places two narrower ideas under it
+(Table~\ref{tab:physicalai}); the grouping is the thesis's own, not one
+taken from the sources.
+
+\textit{Embodied AI} gives an agent a body, real or simulated, and lets
+it learn through interaction with its surroundings from its own point
+of view, rather than from curated images and text
+\parencite{duan2022}. Its typical tasks are a robot that navigates a
+room or answers questions about what it sees. \textit{Edge AI}, or edge
+intelligence, is defined by where the computation runs: on or near the
+devices that produce the data, rather than only in a cloud data centre.
+\textcite{zhou2019} grade it in six levels, from cloud intelligence to
+training and inference fully on the device, and list its benefits:
+low latency, energy efficiency, privacy, lower bandwidth use and
+awareness of the local context. They also name the trade-off: the more
+the device does itself, the less data travel over the internet, but the
+longer the computation takes on limited hardware and the more energy it
+uses there, so the right level depends on the application. For language
+models, on-device inference is cheaper, faster to respond and more
+private than the cloud but limited by the device's memory and compute
+\parencite{qu2025}.
+
+\begin{table}[htbp]
+\caption{Physical AI, embodied AI and edge AI.}
+\label{tab:physicalai}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+Concept & Definition & Example & In this thesis \\
+\midrule
+Physical AI & AI that senses and acts on the physical world \parencite{nvidiapai}; in robotics, intelligent robots whose body is part of their intelligence \parencite{miriyev2020} & factory robots, self-driving cars & the HEMS acts on the home through its devices: charger, heat pump, battery, appliances \\
+Embodied AI & agents that learn by interacting with their surroundings through a body \parencite{duan2022} & a robot that navigates a room & not used: the HEMS has no body and does not learn by moving \\
+Edge AI & AI computed on or near the devices that produce the data \parencite{zhou2019,qu2025} & speech recognition on a phone, a camera that detects people & the SLM runs on the home gateway (level 3 of \textcite{zhou2019}: inference on the device, training in the cloud) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The HEMS of this thesis is edge AI that acts physically. Its language
+model runs on the household's gateway, on the third level of
+\textcite{zhou2019}: the model was trained in the cloud by its
+developer and answers on the device. It is not embodied: it does not
+move or learn from interaction, and it acts on the physical world only
+through the devices that the optimiser schedules and the control layer
+switches. The trade-off of \textcite{zhou2019} is the question of SQ3:
+whether the privacy and independence of answering on the gateway
+outweigh the longer time and the energy that the answer costs there.
+
+\subsection{AI agents}
+\label{sec:aiagents}
+
+An AI agent built on a language model uses the model as its central
+controller: instead of answering a single prompt, it perceives its
+environment, decides what to do and acts on it, step after step,
+towards a goal \parencite{wang2024}. In their survey of such agents,
+\textcite{wang2024} describe them with four modules: a \textit{profile}
+that sets the agent's role, a \textit{memory} of past steps and
+observations, a \textit{planning} module that breaks a task into steps,
+and an \textit{action} module that turns the agent's decisions into
+actions, often calls to tools or other models.
+
+An agent can plan
+without feedback, writing the whole plan at once, or with feedback,
+revising the plan after each action; planning with feedback handles
+complex, multi-step tasks better but needs a more careful design.
+In this thesis, an agent's profile is its system prompt
+(Table~\ref{tab:prompts}), its memory is the conversation of one event,
+and its actions are the tool calls of the harness; its planning follows
+the ReAct framework, described next.
+
+\subsection{The ReAct framework}
+\label{sec:react}
+
+ReAct is a framework for building the planning and action modules of
+such an agent as one loop, so that the agent plans with feedback from
+its environment \parencite{wang2024}. A ReAct agent alternates between reasoning and acting
+\parencite{yao2023}. In each step the language model writes a short
+reasoning trace, a thought about what it knows and what to do next, and
+then takes an action: it calls a tool, such as a database query, a
+search or an optimiser, and reads the result, an observation, before
+the next step. The loop ends when the model gives its final answer.
+
+The reasoning traces build on chain-of-thought prompting
+\parencite{wei2022}. A chain of thought is a series of intermediate
+reasoning steps written in natural language before the final answer.
+When the examples in a prompt show such steps, an LLM
+writes its own steps before answering, and this improved its results on
+arithmetic, commonsense and symbolic reasoning tasks. In that study the
+gain appeared only in models of about 100 billion parameters; smaller
+models wrote fluent but illogical chains and gained nothing. A chain of thought also uses only what the model already knows:
+nothing outside the model checks a wrong fact or a slip in an early
+step, so the error is carried into the answer. \textcite{yao2023}
+introduced ReAct because reasoning of this kind and acting had been
+studied apart. In ReAct
+the reasoning helps the model plan, track and update its steps and
+handle exceptions, and the actions let it gather information from
+outside. On question answering and fact verification, looking facts up
+through an interface reduced the hallucination and the propagation of
+errors that reasoning alone suffered from; on two interactive
+decision-making benchmarks, ReAct with one or two examples in the prompt
+outperformed imitation and reinforcement learning methods; and its
+steps were easier for people to follow than those of agents without
+reasoning traces.
+
+Today the loop usually runs through the function-calling interface of a
+language model: the model chooses a tool and its arguments in a
+structured format, and code runs the tool. In a home energy management
+system, native function calling was more reliable than actions parsed
+from the model's text \parencite{jonah2026}. The pattern suits a HEMS
+for two reasons: the model does not compute a schedule itself but calls
+an optimiser for it, and every action and its result is logged, so each
+step can be checked. Its weakness is that the model still decides which
+tools to call, with which arguments, and when to stop; the loop itself
+does not catch a wrong or missing call. This is why the studies below,
+and the HEMS of this thesis, place deterministic checks around the agent
+(Section~\ref{sec:harness}).
+
+A run of the Household Assistant of this thesis shows the loop
+(Section~\ref{sec:reactpilot}). One pilot plan, sent at 20:00 on 12
+January 2016 with the car at 30\,\%, reads ``Usual charge for
+tomorrow, but no power from the grid tonight.'' With Gemma 4 E4B the
+agent took three steps. First it acted twice to observe: it called
+\texttt{get\_home\_state} and \texttt{get\_prices} to read the car's
+charge, the home battery and the night's prices. Then it called the
+planning tool with one requirement, the usual 80\,\% by 07:30 the next
+morning, charging from 20:00; the tool read the requirement back in
+words and returned the optimiser's schedule, which drew power from the
+grid overnight. Finally, comparing that observation with the message,
+it did not commit the plan but asked the household whether the car
+should charge from the home battery alone, even if it then did not
+reach 80\,\% by the morning, which is the answer the plan's key
+expects.
+
+\subsection{The agent harness}
+\label{sec:harness}
+
+ReAct describes only the loop inside the agent, what the model writes
+at each step. It leaves open who carries out an action, which actions
+are allowed and when the loop must stop. In this thesis that is the
+work of the \textit{harness}, the deterministic software around the
+model. The harness carries out each tool call the model chooses, checks
+its arguments and returns the tool's result, or the reason a call was
+refused, as the next observation; it limits the number of steps; and it,
+not the model, decides whether the final answer takes effect. The model
+thus proposes inside the loop and the harness decides outside it
+(Figure~\ref{fig:reactharness}), as a trusted controller guards an
+untrusted one in the Simplex pattern (Section~\ref{sec:optsafe}). The
+word harness is common in practice for the code that runs a
+language-model agent but has no settled definition in the literature;
+this thesis uses it only in the sense given here.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{attachments/gateway/react_harness.png}
+\caption{The ReAct loop of the model and the harness around it.}
+\label{fig:reactharness}
+\end{figure}
+
+In the HEMS of this thesis the harness has the same parts for every
+agent (Section~\ref{sec:agents}). Each tool checks its arguments before
+it runs, and the checker, rules in code, tests the requirements the
+model reads from a plan before the optimiser schedules them. After the
+solve, the harness reads the schedule back and checks it against each
+requirement. A run is limited to 24 steps, about ten tool
+calls. When the Household Assistant commits, the harness applies the
+schedule of its last call to the planning tool, and only if the checker
+found no problem in it; the Configurator's settings pass a backtest
+gate in the same way. If the SLM's answer fails validation, the designed model layer of
+the harness passes the request to the cloud LLM, whose answer goes
+through the same checker; without this fallback the household is asked
+instead and the last confirmed plan stays in force. The harness
+also starts the hourly replan without the model, and the control layer
+holds the plan between solves (Section~\ref{sec:implementation}).
+
+\section{Small language models in home energy management}
+\label{sec:litlm}
+
+This section brings the two previous ones together. It reviews how
+language models interpret household plans and configure optimisers
+(Section~\ref{sec:lmhems}, SQ1 and SQ2), how an optimiser that others
+configure is kept safe (Section~\ref{sec:optsafe}), and what is known
+about running such models on local hardware in home energy management
+(Section~\ref{sec:slmhems}, SQ3).
+
+\subsection{Interpreting plans and configuring optimisers}
+\label{sec:lmhems}
+
+Language models are used in smart home energy management in three
+roles: interpreting plans and scheduling loads, which relate to SQ1,
+and configuring an optimiser, which relates to SQ2. \textit{Interpreting
+plans}, they translate what a household says into the inputs of an
+optimiser. \textcite{michelon2025} combine ReAct with few-shot
+prompting to extract the parameters a HEMS needs and report an average
+parameter retrieval accuracy of 88\,\%. \textcite{sanguinetti2025} map
+natural-language appliance preferences onto optimisation constraints
+for household batteries in an energy community. \textit{Scheduling},
+agents plan loads themselves. \textcite{elmakroum2026} coordinate
+several appliances with a ReAct orchestrator and specialist agents;
+\textcite{jonah2026} compare tool-calling agents on half-hourly prices
+and find that native function calling outperforms text-parsed actions
+and that low cost does not guarantee feasible behaviour, so they
+recommend a deterministic validator before any device is switched.
+Multi-agent designs for home and building energy management are
+appearing \parencite{jung2026,yang2025,liu2025}, and
+\textcite{zhang2024} use a language model to make building control
+interpretable. Across these studies, reliability came
+from what surrounds the model (a validator, a solver, a fixed schema)
+rather than from the model alone.
+
+\textit{Configuring an optimiser}, language models choose the settings
+of a control method instead of its inputs. \textcite{raghavan2025} pair
+a zero-shot agent with MPC in a home, and the review's screening found
+first studies that automate MPC for buildings with language-model
+agents. None of the studies reviewed compares such an agent with a deterministic tuner
+that sees the same history, or runs it on a local SLM.
+
+The interpreting role has a counterpart outside the energy domain, where
+language models write whole optimisation models. The NL4Opt competition
+defined the task of turning a word problem into an optimisation model
+\parencite{ramamonjison2023}. OptiMUS formulates and solves
+mixed-integer linear programmes from natural-language descriptions with
+a language-model agent that writes and debugs solver code
+\parencite{ahmaditeshnizi2024}, and Chain-of-Experts divides the
+formulation among cooperating expert agents \parencite{xiao2024}. These
+works generate the whole model; this thesis keeps a fixed, hand-written and tested model and lets the agent set only its constraints and parameters.
+
+\subsection{Configuring an optimiser safely}
+\label{sec:optsafe}
+
+The gap between the open-source systems of
+Section~\ref{sec:hemstools} and households is
+configuration, in two senses. The optimiser must be told the household's
+requirements (when the car leaves, how warm the house must be), and its
+own settings (how far to trust the forecasts, how much battery charge
+to hold back) must be tuned to the house; systems that ask households
+for either are perceived as too complicated \parencite{tuomela2021}.
+These are the two tasks of this thesis: interpreting household plans
+gives the optimiser its requirements, and configuring the optimiser
+chooses its settings.
+
+An optimiser that is configured by someone else, or by a language model,
+needs a guard against bad settings. The Simplex architecture runs a
+high-performance but unverified controller inside an envelope of a
+simple, verified controller that takes over when the unverified one
+would leave the safe region \parencite{sha2001}. The deterministic checker and control layer of the HEMS take the place of Simplex's verified controller: a deterministic guard around the language-model agents. Unlike in Simplex, the guard is tested on the pilot plans and days, not formally verified, so it keeps the model away from the devices but does not prove that the system is safe.
+
+\subsection{Language models on local hardware in home energy management}
 \label{sec:slmhems}
 
 Evidence from home energy management suggests that model size matters
@@ -2153,7 +2185,8 @@ comfort band removes cheap hours from the choice.
 re-solved every hour from the measured state (battery charge, indoor
 temperature, the energy each car still needs and the appliances already
 started) on the newest forecasts, and only the first hour of each plan
-is used. Between solves the control layer runs every 15 minutes: it
+is used; the harness makes these hourly calls to EMHASS's MPC action
+(Section~\ref{sec:emhasscomp}). Between solves the control layer runs every 15 minutes: it
 holds the planned grid exchange by letting the battery absorb the
 forecast error, keeps the comfort band, charges the car at full power
 when its deadline requires it, and starts an appliance at its last
@@ -3060,7 +3093,9 @@ laptop's GPU, to separate the question of whether the parts work
 together from the question of speed (Section~\ref{sec:onedevice}).
 Only the optimiser behind the planning tool changed: the harness sent
 EMHASS the checked requirements, the prices, the forecasts and the
-home's state with each request, mapped as in Section~\ref{sec:mpc}. On
+home's state with each request, mapped as in Section~\ref{sec:mpc}.
+
+On
 the 14 development plans the gateway made the right decision on all 14,
 EMHASS solved every request in at most 2.4\,s, and a plan took 4 to
 13\,s from message to answer, almost all of it model time. With the

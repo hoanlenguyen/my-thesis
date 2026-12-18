@@ -184,8 +184,8 @@ include, 7 exclude (kappa 0.92); 65 reports still to retrieve; Scopus search C s
   - Every abbreviation used is in the Abbreviations list (alphabetical) and is spelled out at its first use in the
     text; remove list entries the text no longer uses.
   - Thesis-specific terms (harness, checker, backtest gate, commit gate, control layer, Configurator, Household
-    Assistant, auto-tuner, perfect foresight, ...) keep one name and capitalisation and are defined on the Terms
-    page after Abbreviations; add new terms there and keep the definitions in line with the text.
+    Assistant, auto-tuner, perfect foresight, ...) keep one name and capitalisation and are defined in the text at
+    first use (no separate Terms page, author's decision 18 Dec 2026).
   - After changing a term, check the figure sources (`tools/flow_figs/*.svg`, the `make_*.py` generators) as well.
 - Hyphenation is disabled; table text is left-aligned; tables use booktabs with extra row spacing.
 - After editing, build, compile and visually check the changed pages (`compile-thesis` skill).
