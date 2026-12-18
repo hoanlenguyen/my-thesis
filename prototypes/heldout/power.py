@@ -3,13 +3,13 @@
 Inputs from the exploratory ReAct pilot (``react_gateway/out/results.jsonl``, plans.json + plans_dev.json, 36 plans):
 Gemma 4 E4B and GPT-6 Luna disagreed on 4 of 36 decisions (discordance 0.11), and a plan had 1.1 constraint items
 on average. Each figure is the power of the registered test at the first (strictest) Holm step of SQ1, which has three
-hypotheses (H1, H2, H3): one-sided alpha 0.05 / 3.
+evaluation criteria (EC1, EC2, EC3): one-sided alpha 0.05 / 3.
 
-- H1/H3, decision accuracy, non-inferiority margin 0.05: paired difference small model - cloud LLM, lower bound of the
+- EC1/EC3, decision accuracy, non-inferiority margin 0.05: paired difference small model - cloud LLM, lower bound of the
   one-sided interval above -0.05. Simulated: each plan is concordant, or discordant in favour of either model.
-- H1, constraint recall: the same on items, treating items as independent (the cluster bootstrap over plans is a
+- EC1, constraint recall: the same on items, treating items as independent (the cluster bootstrap over plans is a
   little wider; plans have about one item, so the difference is small).
-- H2, requirements met on feasible committed house-days: one-sided exact binomial test of p0 = 0.95.
+- EC2, requirements met on feasible committed house-days: one-sided exact binomial test of p0 = 0.95.
 
     uv run python prototypes/heldout/power.py
 """
@@ -19,7 +19,7 @@ from __future__ import annotations
 import numpy as np
 from scipy import stats
 
-ALPHA = 0.05 / 3  # first Holm step of SQ1 (H1, H2, H3)
+ALPHA = 0.05 / 3  # first Holm step of SQ1 (EC1, EC2, EC3)
 MARGIN = 0.05
 SIMS = 20_000
 rng = np.random.default_rng(2027)
@@ -53,7 +53,7 @@ def binomial_power(n: int, p_true: float, p0: float = 0.95) -> float:
 
 def main() -> None:
     print(f"one-sided alpha {ALPHA:.4f} (0.05 / 3, first Holm step of SQ1), margin {MARGIN}\n")
-    print("H1/H3 decision accuracy, non-inferiority (power for n plans)")
+    print("EC1/EC3 decision accuracy, non-inferiority (power for n plans)")
     sizes = (60, 80, 100, 120, 150, 200)
     print("discordance  true diff  " + "  ".join(f"n={n:<4d}" for n in sizes))
     for disc in (0.05, 0.11, 0.15):

@@ -640,8 +640,19 @@ reasoning trace, a thought about what it knows and what to do next, and
 then takes an action: it calls a tool, such as a database query, a
 search or an optimiser, and reads the result, an observation, before
 the next step. The loop ends when the model gives its final answer.
-\textcite{yao2023} introduced the pattern because reasoning, as in
-chain-of-thought prompting, and acting had been studied apart. In ReAct
+
+The reasoning traces build on chain-of-thought prompting
+\parencite{wei2022}. A chain of thought is a series of intermediate
+reasoning steps written in natural language before the final answer.
+When the examples in a prompt show such steps, a large language model
+writes its own steps before answering, and this improved its results on
+arithmetic, commonsense and symbolic reasoning tasks. In that study the
+gain appeared only in models of about 100 billion parameters; smaller
+models wrote fluent but illogical chains and gained nothing. A chain of thought also uses only what the model already knows:
+nothing outside the model checks a wrong fact or a slip in an early
+step, so the error is carried into the answer. \textcite{yao2023}
+introduced ReAct because reasoning of this kind and acting had been
+studied apart. In ReAct
 the reasoning helps the model plan, track and update its steps and
 handle exceptions, and the actions let it gather information from
 outside. On question answering and fact verification, looking facts up
@@ -1048,7 +1059,7 @@ energy management system whose small language models run on local
 hardware, the home's energy gateway. Its knowledge contribution is a
 set of design principles (narrow tasks for the model, deterministic
 checks around it, and local inference first), which the evaluation
-tests through the hypotheses. This chapter
+checks against its evaluation criteria. This chapter
 explains how the two fit together (Section~\ref{sec:design}), describes
 each method (Sections~\ref{sec:slr} and~\ref{sec:dsr}), and then the
 data, the evaluation design and the threats to validity.
@@ -1078,9 +1089,9 @@ limits of the review (Section~\ref{sec:limitations}). The \textit{design cycle} 
 evaluates the HEMS in iterations. The review feeds the design in three
 places, one per sub-question: what it finds on interpreting plans and on
 the checks around them informs the Household Assistant, the checker and
-hypotheses H1 to H3; what it finds on configuring optimisers informs the
-Configurator, the backtest gate and H4; and its evidence on local and
-cloud models informs the model choice, the hardware and H5. The baselines and metrics recorded for every study
+criteria EC1 to EC3; what it finds on configuring optimisers informs the
+Configurator, the backtest gate and EC4; and its evidence on local and
+cloud models informs the model choice, the hardware and EC5. The baselines and metrics recorded for every study
 inform the evaluation design (Section~\ref{sec:evaldesign}). In return,
 the thesis adds its design knowledge to the knowledge base: the three
 design principles, the evidence on how close small models come to a
@@ -1272,7 +1283,7 @@ Table~\ref{tab:dsrsteps} maps the six activities of the DSR process of
 Activity & In this thesis & Chapter \\
 \midrule
 Problem identification & optimisers in home energy management need expert configuration; households state plans in plain language; cloud language models expose the household's routine and fail offline & 1 \\
-Objectives of a solution & requirements R1 to R6; research question and hypotheses & 1, 3, 4 \\
+Objectives of a solution & requirements R1 to R6; research question and evaluation criteria & 1, 3, 4 \\
 Design and development & Household Assistant (a ReAct agent) and Configurator on a local small model, their tools, rules in code, checker, backtest gate and control layer; Monitor, Explainer, model layer and user app as designed & 4 \\
 Demonstration & simulated house-days with measured data, weather and prices, models run on local hardware & 5 \\
 Evaluation & pilots on the author's plans; a registered evaluation of the Configurator on held-out weeks and of the hardware & 5 \\
@@ -1306,7 +1317,7 @@ The evaluation strategy follows the framework of
 they test the design on simulated house-days to improve it. Plan
 interpretation stays formative: its results come from plans the author
 wrote, so they are exploratory. Cycle 3 is summative and still
-artificial for the Configurator and the hardware: their hypotheses are
+artificial for the Configurator and the hardware: their criteria are
 registered before the run, on weeks the design was not tuned on. A naturalistic
 evaluation in real homes is left for future research
 (Section~\ref{sec:future}).
@@ -1316,11 +1327,11 @@ tasks} come from Cycle 1, where agents that planned the devices
 themselves gained less than one fixed setting of the MPC
 (Section~\ref{sec:gatewaypilot}); the evaluation keeps the schedule with
 the MPC and asks only whether a small model does the two narrow tasks
-as well as a cloud LLM (H1, H2, H4). \textit{Deterministic checks} are
+as well as a cloud LLM (EC1, EC2, EC4). \textit{Deterministic checks} are
 evaluated by running the small model with and without the checker and
-the backtest gate (H3, H4). \textit{Local inference first} is evaluated
-by the share of plans sent to the cloud fallback (H3) and by the time,
-energy and cost of local inference against the saving (H5).
+the backtest gate (EC3, EC4). \textit{Local inference first} is evaluated
+by the share of plans sent to the cloud fallback (EC3) and by the time,
+energy and cost of local inference against the saving (EC5).
 
 \section{Data}
 \label{sec:data}
@@ -1492,52 +1503,56 @@ fallback (SQ1); tokens, cost, mean and 95th-percentile latency, energy
 per event (measured at the wall on each device, above its idle power)
 and the share of household data that leaves the house (SQ3).
 
-\textit{Hypotheses.} The five hypotheses are of two kinds. H1 to H3
-are \textit{exploratory hypotheses}: they state what SQ1 expects, and
-as no plans are held out they are reported descriptively on the pilot
-plans, not tested. H4 and H5 are \textit{registered hypotheses}: before their run,
+\textit{Evaluation criteria.} As design science research evaluates an
+artifact against the objectives of a solution \parencite{peffers2007},
+each sub-question is judged against evaluation criteria with fixed
+thresholds, and each criterion is reported as met or not met. The five
+criteria are of two kinds. EC1 to EC3 are \textit{exploratory criteria}:
+they state what SQ1 requires, and as no plans are held out they are
+reported descriptively on the pilot plans, not tested. EC4 and EC5 are
+\textit{registered criteria}: before their run,
 they are deposited with their thresholds and analysis in a
 time-stamped public registry, and the record is cited with their
 results; they are tested on held-out weeks and the household device:
 
 \begin{description}[leftmargin=1.4cm, style=sameline, font=\normalfont\bfseries]
-\item[H1] \textit{(SQ1, exploratory)} The best small model is within 0.10 of the
+\item[EC1] \textit{(SQ1, exploratory)} The best small model is within 0.10 of the
 cloud LLM on constraint recall and decision accuracy
 (non-inferiority).
-\item[H2] \textit{(SQ1, exploratory)} With the best small model, household
+\item[EC2] \textit{(SQ1, exploratory)} With the best small model, household
 requirements are met on more than 90\,\% of feasible house-days.
-\item[H3] \textit{(SQ1, exploratory)} With the checker and the cloud fallback, the
+\item[EC3] \textit{(SQ1, exploratory)} With the checker and the cloud fallback, the
 small model's decision accuracy is within 0.10 of the LLM's, with the
 fallback used on at most 20\,\% of plans.
-\item[H4] \textit{(SQ2, registered)} The MPC configured by the small model costs at
+\item[EC4] \textit{(SQ2, registered)} The MPC configured by the small model costs at
 most 0.20\,EUR per week more than the MPC set by the auto-tuner and
 than the MPC configured by the LLM (non-inferiority).
-\item[H5] \textit{(SQ3, registered)} On each device, the 95th percentile of the
+\item[EC5] \textit{(SQ3, registered)} On each device, the 95th percentile of the
 time per plan is at most 15 minutes, plans due within 30 minutes are
 handled through the fallback, and the yearly saving exceeds the energy
 and cost of inference.
 \end{description}
 
-H1 to H3 are reported with 95\,\% intervals over the 22 test plans
+EC1 to EC3 are reported with 95\,\% intervals over the 22 test plans
 (Wilson intervals for decisions) and no test; with so few plans, a difference of 0.10 between two models
 is within the run-to-run spread, so these comparisons show direction,
-not equivalence. H4 and H5 use paired Wilcoxon tests and bootstrap
-intervals over weeks, with Holm correction within each sub-question. The margin in H4 is less than half of
+not equivalence. EC4 and EC5 use paired Wilcoxon tests and bootstrap
+intervals over weeks, with Holm correction within each sub-question. The margin in EC4 is less than half of
 what the expert setting saved over the default MPC on the main house in
 the pilots (about 0.45\,EUR per week), and gives a power of 0.94 over
 the 31 held-out weeks if the two settings are truly equal. The limit in
-H5 means that every plan the local model keeps is committed at least
+EC5 means that every plan the local model keeps is committed at least
 15 minutes before it is due, since plans due sooner than 30 minutes go
 to the fallback. The
 answers of the pilots (Section~\ref{sec:answers}) inform where the
-thresholds are set, and the thresholds of H4 and H5 are fixed in that record before their run.
+thresholds are set, and the thresholds of EC4 and EC5 are fixed in that record before their run.
 
 With the model's work in a queue (Section~\ref{sec:architecture}), what
 the household notices is not the time per plan but the time from its
 message until the plan is committed or a question is asked, which
 includes the wait in the queue. Under SQ3 the evaluation therefore also
 reports, descriptively and on each device, the time to a committed plan
-and the share of plans committed before their first deadline; H5 is
+and the share of plans committed before their first deadline; EC5 is
 unchanged.
 
 \section{Threats to validity}
@@ -1559,7 +1574,7 @@ off-topic records that screening removes but does not lose relevant ones.
 author-written plans (the plan results are reported as exploratory, and
 the prompt was developed on separate development plans), tuning on
 evaluation days (tuning only on exploratory weeks), a harness that
-passes H2 by construction (scoring against the answer key, with grid
+meets EC2 by construction (scoring against the answer key, with grid
 and battery limits reported separately as safety checks), mixed data
 sources (same place and dates, the dynamic tariff stated as
 counterfactual) and simulation only (a field study as future work).
@@ -2202,7 +2217,7 @@ Configurator: battery reserve & raises \texttt{soc\_final} \\
 
 Four parts of the design are specified in this thesis and left for
 implementation, so they have
-no results in Chapter~\ref{ch:results} and no hypothesis. The
+no results in Chapter~\ref{ch:results} and no evaluation criterion. The
 \textit{Monitor} is started by an EV plug-in or by a deviation that the
 control layer raises; it finds the cause, adjusts the constraints
 within what the household asked, or alerts, and the checker gates it
@@ -2310,7 +2325,16 @@ GPT-6 Luna is the cloud model, called through the OpenAI API with the
 model identifier \texttt{gpt-6-luna}, temperature 0 and reasoning effort
 \texttt{none}. OpenAI publishes no dated snapshot of this model, so the
 identifier is all that can be pinned; all results with it were recorded
-between 19 October and 26 November 2026. The same code
+between 19 October and 26 November 2026. Every agent reasons in the
+short thoughts of the ReAct loop (Section~\ref{sec:react}): the system
+prompt asks the model to think about what the household asks before it
+calls tools. A model's own thinking mode, which writes a longer chain
+of thought before each answer, is switched on only for Nemotron 3 Nano
+4B (and for gpt-oss-20b, at medium effort, in the earlier iterations);
+Gemma 4 and Ministral 3 run with their default setting, and GPT-6 Luna,
+with reasoning effort \texttt{none}, answers without a separate
+reasoning phase. What a thinking mode would add to these models is not
+measured. The same code
 talks to a local model on the laptop, on a
 Raspberry Pi~5 or on a mini PC by changing only the address of the
 Ollama server, which is how the household devices are measured
@@ -2427,8 +2451,8 @@ Section~\ref{sec:onedevice} measures this sharing.
 
 All results in this chapter are exploratory: one house (three for the
 Configurator), one run per configuration and answer keys written by the
-author. They guided the design and are not
-tests of the hypotheses. The chapter first summarises the design
+author. They guided the design and do not
+test the registered criteria. The chapter first summarises the design
 iterations that led to the design of Chapter~\ref{ch:design}
 (Section~\ref{sec:iterations}). It then follows the sub-questions with
 that design: interpreting household plans with the Household Assistant
@@ -2836,7 +2860,7 @@ the MPC, not how it ranks against the cloud model. The language models
 beat the auto-tuner by keeping stable settings, which the backtest gate
 encourages, rather than by knowing more; a deterministic tuner with a
 longer history or a penalty on changes is therefore a fair test of
-whether the language model adds anything (H4).
+whether the language model adds anything (EC4).
 
 \textit{Three houses in autumn.} To see whether the result holds for
 other homes and another season, the comparison was repeated on three
@@ -2948,7 +2972,7 @@ go to the fallback. A Raspberry Pi~5 is expected to be slower than the
 laptop's CPU, because memory bandwidth decides the speed of small
 models on edge boards \parencite{islam2025}; whether it stays within a
 usable time is what the measurements on the household devices show
-(H5).
+(EC5).
 
 \subsection{The Household Assistant with EMHASS}
 \label{sec:emhassdemo}
@@ -3024,7 +3048,7 @@ agent that reads its prompt, the plan and the tools' results in two
 model calls (about 4,400 tokens in all), while the benchmark of
 Table~\ref{tab:edgebench} makes one structured call. For plans given
 hours ahead this is acceptable; plans due sooner go to the fallback
-(H5). Two practical lessons came out of the test. Ollama counts the
+(EC5). Two practical lessons came out of the test. Ollama counts the
 cores of the whole machine, not those its container may use: a first
 run started ten threads on four logical cores and was 30 to 70 times
 slower, so the model's thread count must be set to the cores it is
@@ -3042,10 +3066,10 @@ expected to be slower, which the measurements on the household device test.
 This section sets out the protocol of the registered evaluation; the
 answers in Chapter~\ref{ch:discussion} rest on the pilots above. The
 registered evaluation tests the answers of the pilots
-where held-out data exist: the Configurator's weeks (H4) and the
-household hardware (H5). Their hypotheses and thresholds
+where held-out data exist: the Configurator's weeks (EC4) and the
+household hardware (EC5). Their criteria and thresholds
 (Section~\ref{sec:evaldesign}) are registered after the exploratory
-phase and before the run. Plan interpretation (SQ1, H1 to H3) has no
+phase and before the run. Plan interpretation (SQ1, EC1 to EC3) has no
 held-out plans; it is reported on the 22 test plans and 14 development
 plans of Sections~\ref{sec:planpilot} to~\ref{sec:emhassdemo}, three
 runs per model, in the four set-ups of the model layer, and its results
@@ -3074,7 +3098,7 @@ mini PC.
 The answers below come from the pilots of Chapter~\ref{ch:results}:
 one house (three for the Configurator), 22 plans written by the author
 and one run per configuration. The registered evaluation
-(Section~\ref{sec:registered}) tests those of SQ2 and SQ3 (H4, H5),
+(Section~\ref{sec:registered}) tests those of SQ2 and SQ3 (EC4, EC5),
 while those of SQ1 stay exploratory.
 
 \textit{SQ1, interpreting household plans.} In the present design the
@@ -3149,7 +3173,7 @@ the MPC about as well as an automatic tuner with the same history, not
 better, and in one of the two seasons less well than the cloud model;
 its advantage in spring came from stable settings, not from anything a
 larger model knows. Whether the language model adds more than such a
-rule is what H4 tests.
+rule is what EC4 tests.
 
 \textit{SQ3, on local hardware.} The optimiser is not the bottleneck
 (0.08\,s per solve); the language model is. On the laptop's GPU Gemma
@@ -3165,7 +3189,7 @@ Household Assistant already took two to four minutes per plan, while
 the replans and control steps on the same cores stayed under a second
 (Section~\ref{sec:onedevice}). Most plans are given hours before they matter
 (a departure the next morning, a guest in the evening), so minutes are
-acceptable; plans due sooner can go to the fallback, which H5 measures.
+acceptable; plans due sooner can go to the fallback, which EC5 measures.
 The local model keeps the plans in the house: in the earlier iteration
 with Gemma and the checker, the fallback would have sent 9\,\% of the
 plans to the cloud,
@@ -3725,6 +3749,12 @@ Tang, J., Chen, X., Lin, Y., Zhao, W. X., Wei, Z., \& Wen, J. (2024).
 A survey on large language model based autonomous agents.
 \textit{Frontiers of Computer Science, 18}(6), 186345.
 \url{https://doi.org/10.1007/s11704-024-40231-1}
+
+Wei, J., Wang, X., Schuurmans, D., Bosma, M., Ichter, B., Xia, F., Chi,
+E. H., Le, Q. V., \& Zhou, D. (2022). Chain-of-thought prompting elicits
+reasoning in large language models. \textit{Advances in Neural
+Information Processing Systems, 35}, 24824--24837.
+\url{https://doi.org/10.52202/068431-1800}
 
 Wohlin, C. (2014). Guidelines for snowballing in systematic literature
 studies and a replication in software engineering. In

@@ -63,4 +63,4 @@ into `plans_heldout_check.json` (same format, `collect.py` output copied, keys e
 2. resolve each disagreement by discussion; record the plan, both readings and the outcome in
    `key_disagreements.md`; if a rule above had to be made more precise, record the new wording there too;
 3. the resolved keys in `plans_heldout.json` are the answer key. They are registered (committed) together with
-   the hypotheses, thresholds and the frozen run configuration, before any system reads a held-out message.
+   the evaluation criteria, thresholds and the frozen run configuration, before any system reads a held-out message.

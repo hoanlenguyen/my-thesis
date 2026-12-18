@@ -10,7 +10,7 @@ meter readings taken by hand (README.md, "Manual readings").
 - energy per plan above idle: the power integrated over the plan's window minus the baseline power times its length.
   The baseline is ``idle_model`` for the benchmark and the window just before the plans with the probe running and
   the model loaded (``probe_idle_<run>``) for the one-device test;
-- the time per plan (mean and 95th percentile, H5).
+- the time per plan (mean and 95th percentile, EC5).
 
 It ends with the ``year_balance.py`` command for this device. The registered event is a Household Assistant plan,
 so ``--wh-per-plan`` is the one-device test's unprioritised plan; a Configurator call is a single structured exchange

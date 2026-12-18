@@ -10,8 +10,8 @@ earlier `new-thesis/home-gateway` branch points to the same history); the first 
 
 - **Commit or push only when the author asks.** Otherwise make and verify changes, then list the changed files.
 - **All prototype results are exploratory**; the answer keys of the 22 + 14 plans were checked by the author (11 Dec 2026).
-- **No held-out plans (option D, author's decision 26 Nov 2026):** SQ1 (H1-H3) is reported descriptively on the 22
-  test and 14 development plans and stays exploratory; only H4 (Configurator, held-out weeks) and H5 (hardware) are
+- **No held-out plans (option D, author's decision 26 Nov 2026):** SQ1 (EC1-EC3) is reported descriptively on the 22
+  test and 14 development plans and stays exploratory; only EC4 (Configurator, held-out weeks) and EC5 (hardware) are
   registered, before their run. Never tune on the 22 test plans; develop on `plans_dev.json`.
 - Report failures and surprising numbers as they are.
 
@@ -32,16 +32,20 @@ earlier `new-thesis/home-gateway` branch points to the same history); the first 
 | `src/hems/` | the `hems` package of the first thesis; **the prototypes import it** (`agents.llm` model registry and cost, `agents.harness`, `core.models`, `core.evaluate`, `data.tariff`, `data.prices`, `data.refit`, `run`), so keep it and run `uv run pytest` after changing it |
 | `results/`, `data/scenarios*`, `data/pilot`, `data/rapt`, `demo/`, `deploy/`, `configs/`, `parked/`, `scripts/` | results, benchmarks, demo and campaign scripts of the first thesis (on `old-thesis`); not used by this thesis |
 
-## Research questions (shortened 25 Nov 2026; H1-H5 final since 11 Dec 2026)
+## Research questions (shortened 25 Nov 2026; EC1-EC5 final since 11 Dec 2026)
+
+Evaluation criteria EC1-EC5 (the hypotheses H1-H5 until 18 Dec 2026, same content and thresholds; "EC" because C1-C5
+name the change plans). Each is reported as met or not met; EC1-EC3 exploratory, EC4 and EC5 registered. Never write
+"hypothesis" in the thesis.
 
 - **RQ**: How can small language models on a home energy gateway reliably interpret household plans and configure an
   optimiser?
 - **SQ1** (reworded 11 Dec 2026): Can a small model turn household plans into optimiser requirements as accurately as a
-  cloud model, with and without rule-based checks? (H1-H3; the cloud fallback is part of the same comparison)
+  cloud model, with and without rule-based checks? (EC1-EC3; the cloud fallback is part of the same comparison)
 - **SQ2**: Can a small model configure the optimiser from the house's history as well as a cloud model and better
-  than an automatic tuner? (H4)
+  than an automatic tuner? (EC4)
 - **SQ3**: Does the saving of running the model on the gateway outweigh its cost in time, energy, money and privacy?
-  (H5)
+  (EC5)
 - Abstract, Conclusions, protocol section 2 and the plan page use the same wording. Method: a **scoping review**
   (Arksey & O'Malley, 2005; PRISMA-ScR, Tricco et al., 2018) as the rigor cycle of DSR. No separate review
   questions (LQ1-LQ3 dropped 11 Dec 2026): the review follows SQ1-SQ3; no quality rating of studies.
@@ -115,8 +119,8 @@ readable in black and white. After figure or design changes, update the plan pag
 - `heldout/` (draft, not registered; since 26 Nov 2026 the scenario cards, writer sheets, `collect.py` and the keying
   guide are unused, as no held-out plans are written): 120 scenario cards (`make_scenarios.py`, seed 2027; `residential4` 2016 days not
   used by the pilots or the tuning, season x weather, 40 simple / 40 change / 20 ambiguous / 20 conflict, writers
-  W1-W4), writer sheets, `collect.py`, `keying_guide.md`, `power.py` (H1/H3 margin 0.10; H2 p0 0.90; plans on
-  `residential4` only), `config_heldout.json` (H4 margin 0.20 EUR/week vs auto-tuner and LLM, H5 p95 <= 15 min;
+  W1-W4), writer sheets, `collect.py`, `keying_guide.md`, `power.py` (EC1/EC3 margin 0.10; EC2 p0 0.90; plans on
+  `residential4` only), `config_heldout.json` (EC4 margin 0.20 EUR/week vs auto-tuner and LLM, EC5 p95 <= 15 min;
   Configurator weeks: residential4 from 2016-01-18 (7) and 05-30 (8), residential3/6 from 05-30 (8)). Runner
   `run_heldout.py` (set-ups slm_no_checks = `Gateway(checks=False)`, slm_checks, slm_checks_fallback = cloud on a
   failed answer or a refused commit, llm; closed loop with EMHASS via `emhass_replan`, which keeps the last plan in
@@ -124,7 +128,7 @@ readable in black and white. After figure or design changes, update the plan pag
   EMHASS pinned by digest in `emhass_gateway/docker-compose.yml`. Year simulation: `configurator.py` over 49 weeks from
   2016-01-18 + `heldout/year_balance.py`; runs only after registration; Configurator weeks and year use the thesis MPC
   (PuLP/CBC), not EMHASS.
-- **Next steps** (plan page section 7): register H4 and H5, the registered run (Configurator weeks, three repeats of
+- **Next steps** (plan page section 7): register EC4 and EC5, the registered run (Configurator weeks, three repeats of
   the plan runs, year simulation), finish the scoping review, text pass, edge board last (waiting for a Raspberry Pi 5 or a mini
   PC; supervisors agreed the scope on 26 Nov 2026).
 
@@ -166,7 +170,7 @@ include, 7 exclude (kappa 0.92); 65 reports still to retrieve; Scopus search C s
   on the 34 assessed full texts (the rest as limitations), answers as "from the pilots", and the Monitor and
   Explainer as designed, with implementation as future work. Table 3.1 has no Status column.
 - **Never state registered results that do not exist** (after the ChatGPT review, 11 Dec 2026): Section 5.5 is a
-  protocol; abstract, Chapter 6 and Conclusions claim only what Chapter 5 shows. The thesis says H4 and H5 are
+  protocol; abstract, Chapter 6 and Conclusions claim only what Chapter 5 shows. The thesis says EC4 and EC5 are
   deposited in a time-stamped public registry before their run: deposit them (OSF/AsPredicted or a dated tag) and cite
   the record. Call the checker and control layer a "deterministic guard" (tested, not formally verified).
 - **Avoid em dashes** (`---`, "—"): rewrite with commas, parentheses, a colon or a separate sentence; the same in

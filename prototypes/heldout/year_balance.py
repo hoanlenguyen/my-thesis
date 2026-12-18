@@ -1,4 +1,4 @@
-"""Year simulation, energy balance (H5, SQ3; draft, 22 Nov 2026): the HEMS's yearly saving against the energy and
+"""Year simulation, energy balance (EC5, SQ3; draft, 22 Nov 2026): the HEMS's yearly saving against the energy and
 cost of running the small model on the household's hardware.
 
 The year itself is simulated by the Configurator's weekly simulation (``configurator_pilot/configurator.py``) over
@@ -19,7 +19,7 @@ to 365 days, and the saving against the rules. Per hardware set-up, the model's 
 - ``companion``: the model runs on a second device that is on only for it; it costs that device's whole idle power
   (``--device-idle-w``) plus the energy of each event.
 
-H5 weighs the saving over rules. Most of that saving is the MPC's, so the report also gives what the model adds
+EC5 weighs the saving over rules. Most of that saving is the MPC's, so the report also gives what the model adds
 over the expert-tuned MPC, which a household could reach by entering exact parameters, net of the model's energy.
 
 Events per year: one Household Assistant plan per day (``--plans-per-day``, an assumption stated with the result)
@@ -94,7 +94,7 @@ def main() -> None:
         "companion": events_kwh + args.device_idle_w * HOURS_PER_YEAR / 1000,
     }
     saving = systems[args.system]["saving_vs_rules_eur_per_year"]
-    # H5 weighs the saving over rules; most of it is the MPC's, so what the model adds over the expert-tuned MPC
+    # EC5 weighs the saving over rules; most of it is the MPC's, so what the model adds over the expert-tuned MPC
     # (the household entering exact parameters) is reported beside it
     added = (round((totals["tuned"]["adjusted_cost_eur"] - totals[args.system]["adjusted_cost_eur"]) * scale, 2)
              if "tuned" in totals else None)  # fmt: skip

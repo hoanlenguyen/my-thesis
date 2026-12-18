@@ -86,6 +86,7 @@ AUTHORS = {  # key: (authors as cited, year)
     "wohlin2014":("Wohlin", "2014"),
     "xiao2024": ("Xiao et al.", "2024"),
     "yang2025": ("Yang et al.", "2025"),
+    "wei2022": ("Wei et al.", "2022"),
     "yao2023": ("Yao et al.", "2023"),
     "zhang2024": ("Zhang \\& Chen", "2024"),
 }

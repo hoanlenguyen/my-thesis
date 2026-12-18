@@ -1,35 +1,35 @@
 """Confirmatory analysis of the registered evaluation (draft, 22 Nov 2026; becomes final with the registration commit).
 
 Reads only the registered outputs: the SQ1 runs of ``run_heldout.py`` (``--runs``) with the keyed held-out plans
-(``--plans``), and for H4 the Configurator's held-out weeks (``--configurator``, one or more JSONL files of
+(``--plans``), and for EC4 the Configurator's held-out weeks (``--configurator``, one or more JSONL files of
 ``configurator_pilot/configurator.py``). Nothing here is tuned after the run: every choice below is fixed by the
 registration commit, and any deviation is reported as such in the thesis.
 
 Fixed choices (thesis Section 3.5, ``config_heldout.json``):
 
-- The small model tested in H1-H3 is ``BEST_SLM`` (the main candidate, named before the run; choosing the best one
+- The small model tested in EC1-EC3 is ``BEST_SLM`` (the main candidate, named before the run; choosing the best one
   after the run would make the test depend on the data). The other small models are reported descriptively.
 - Units: the plan is the cluster; each system's three runs of a plan are averaged before any comparison.
-- H1 (non-inferiority, margin 0.10): decision accuracy and constraint recall of ``slm_checks`` (BEST_SLM) against
+- EC1 (non-inferiority, margin 0.10): decision accuracy and constraint recall of ``slm_checks`` (BEST_SLM) against
   ``llm``. For each metric, the paired difference (small - cloud) is resampled over plans (cluster bootstrap,
   ``BOOT`` replicates, seed 2027); its bootstrap standard error gives z = (difference + margin) / SE and a one-sided
-  p-value. Recall is the pooled ratio (sum of items found / sum of key items) within each replicate. H1 holds only
+  p-value. Recall is the pooled ratio (sum of items found / sum of key items) within each replicate. EC1 holds only
   if both metrics pass (intersection-union), so its p-value is the larger of the two. Exact McNemar on the plans'
   majority decisions is reported alongside.
-- H2 (requirements met, null rate 0.90): plans whose key says commit and whose key items are all feasible. A plan
+- EC2 (requirements met, null rate 0.90): plans whose key says commit and whose key items are all feasible. A plan
   counts as met when BEST_SLM in ``slm_checks`` committed it and the closed loop met the key in at least two of its
   three runs; asking counts as not met, because the requirement is then not scheduled. One-sided exact binomial test
   of H0: rate <= 0.90.
-- H3: decision accuracy of ``slm_checks_fallback`` (BEST_SLM) against ``llm``, as in H1 with margin 0.10 (decision
+- EC3: decision accuracy of ``slm_checks_fallback`` (BEST_SLM) against ``llm``, as in EC1 with margin 0.10 (decision
   accuracy only); and the share of plans sent to the fallback (in at least two of three runs) at most 0.20,
-  one-sided exact binomial of H0: share >= 0.20. H3 holds if both pass; its p-value is the larger.
-- Holm correction over H1, H2, H3 (SQ1), family alpha 0.05.
-- H4 (SQ2): per held-out week and house, the adjusted cost of the MPC configured by BEST_SLM against the auto-tuner
+  one-sided exact binomial of H0: share >= 0.20. EC3 holds if both pass; its p-value is the larger.
+- Holm correction over EC1, EC2, EC3 (SQ1), family alpha 0.05.
+- EC4 (SQ2): per held-out week and house, the adjusted cost of the MPC configured by BEST_SLM against the auto-tuner
   and against the MPC configured by the cloud model; for each, a paired one-sided Wilcoxon signed-rank test of H0:
-  the small model's cost exceeds the other's by at least ``H4_MARGIN_EUR`` per week. H4 holds only if both pass
-  (intersection-union), so its p-value is the larger. SQ2 has one hypothesis, so no correction.
-- H5 (SQ3): descriptive. The 95th percentile of the time per plan of BEST_SLM in ``slm_checks``, per device, against
-  ``H5_LIMIT_S``. The year simulation is reported separately.
+  the small model's cost exceeds the other's by at least ``EC4_MARGIN_EUR`` per week. EC4 holds only if both pass
+  (intersection-union), so its p-value is the larger. SQ2 has one evaluation criterion, so no correction.
+- EC5 (SQ3): descriptive. The 95th percentile of the time per plan of BEST_SLM in ``slm_checks``, per device, against
+  ``EC5_LIMIT_S``. The year simulation is reported separately.
 
     uv run python prototypes/heldout/confirm_heldout.py --plans prototypes/heldout/plans_heldout.json \
         --runs prototypes/heldout/out/heldout.jsonl --configurator prototypes/configurator_pilot/out/heldout_*.jsonl
@@ -48,11 +48,11 @@ from scipy import stats
 REGISTERED = False  # set to True in the registration commit; until then the output is marked DRAFT
 BEST_SLM = "gemma4-e4b"
 CLOUD = "gpt-6-luna"
-MARGIN = 0.10  # H1, H3 (author's decision, 21 Nov 2026)
-H2_P0 = 0.90  # H2 (author's decision, 21 Nov 2026)
-H3_MAX_FALLBACK = 0.20
-H4_MARGIN_EUR: float | None = 0.20  # per week (author's decision, 22 Nov 2026)
-H5_LIMIT_S: float | None = 15 * 60  # p95 per device (author's decision, 22 Nov 2026)
+MARGIN = 0.10  # EC1, EC3 (author's decision, 21 Nov 2026)
+EC2_P0 = 0.90  # EC2 (author's decision, 21 Nov 2026)
+EC3_MAX_FALLBACK = 0.20
+EC4_MARGIN_EUR: float | None = 0.20  # per week (author's decision, 22 Nov 2026)
+EC5_LIMIT_S: float | None = 15 * 60  # p95 per device (author's decision, 22 Nov 2026)
 ALPHA = 0.05
 BOOT = 10_000
 SEED = 2027
@@ -131,13 +131,13 @@ def sq1(plans: dict[str, dict], rows: list[dict]) -> dict:
     eligible = [i for i in small if i in plans and feasible_commit(plans[i])]
     met = sum(majority(small[i], lambda r: r["output"].get("commit") and r.get("loop", {}).get("met")) for i in eligible)
     h2 = {"house_days": len(eligible), "met": met, "rate": round(met / len(eligible), 3) if eligible else None,
-          "p": float(stats.binomtest(met, len(eligible), H2_P0, alternative="greater").pvalue) if eligible else 1.0}  # fmt: skip
+          "p": float(stats.binomtest(met, len(eligible), EC2_P0, alternative="greater").pvalue) if eligible else 1.0}  # fmt: skip
     h3_dec = noninferiority(fb, cloud, "decision", rng)
     sent = sum(majority(fb[i], lambda r: r.get("fallback")) for i in fb)
     h3_share = {"plans": len(fb), "sent": sent, "share": round(sent / len(fb), 3) if fb else None,
-                "p": float(stats.binomtest(sent, len(fb), H3_MAX_FALLBACK, alternative="less").pvalue) if fb else 1.0}  # fmt: skip
+                "p": float(stats.binomtest(sent, len(fb), EC3_MAX_FALLBACK, alternative="less").pvalue) if fb else 1.0}  # fmt: skip
     h3 = {"decision": h3_dec, "fallback_share": h3_share, "p": max(h3_dec.get("p", 1.0), h3_share["p"])}
-    return {"H1": h1, "H2": h2, "H3": h3, "holm": holm({"H1": h1["p"], "H2": h2["p"], "H3": h3["p"]})}
+    return {"EC1": h1, "EC2": h2, "EC3": h3, "holm": holm({"EC1": h1["p"], "EC2": h2["p"], "EC3": h3["p"]})}
 
 
 def descriptive(rows: list[dict]) -> list[dict]:
@@ -163,7 +163,7 @@ def descriptive(rows: list[dict]) -> list[dict]:
 
 
 def sq2(paths: list[Path]) -> dict:
-    """H4: BEST_SLM-configured MPC vs the auto-tuner and vs the cloud-configured MPC, per house and held-out week."""
+    """EC4: BEST_SLM-configured MPC vs the auto-tuner and vs the cloud-configured MPC, per house and held-out week."""
     pairs = []
     for path in paths:
         weeks: dict[str, dict[str, float]] = defaultdict(dict)
@@ -185,11 +185,11 @@ def sq2(paths: list[Path]) -> dict:
         d = np.array([s - o for s, o in xy])  # the small model's extra cost, EUR per week
         out[name] = {"weeks": len(d), "mean_extra_cost_eur": round(float(d.mean()), 3),
                      "other_total_eur": round(sum(o for _, o in xy), 2)}  # fmt: skip
-        if H4_MARGIN_EUR is not None:
-            out[name]["p"] = float(stats.wilcoxon(d - H4_MARGIN_EUR, alternative="less").pvalue)
+        if EC4_MARGIN_EUR is not None:
+            out[name]["p"] = float(stats.wilcoxon(d - EC4_MARGIN_EUR, alternative="less").pvalue)
     ps = [out[n].get("p") for n in tests]
-    if H4_MARGIN_EUR is None or None in ps:
-        out["note"] = "H4 not tested (margin not fixed or a comparison without weeks)"
+    if EC4_MARGIN_EUR is None or None in ps:
+        out["note"] = "EC4 not tested (margin not fixed or a comparison without weeks)"
     else:
         out["p"] = max(ps)
         out["rejected"] = out["p"] <= ALPHA
@@ -200,10 +200,10 @@ def sq3(rows: list[dict]) -> dict:
     lat = np.array([r["latency_s"] for r in rows if r["setup"] == "slm_checks" and r["model"] == BEST_SLM])
     out = {"answers": len(lat), "p95_s": round(float(np.percentile(lat, 95)), 1) if len(lat) else None,
            "note": "laptop runs; the devices come from the edge-board runs"}  # fmt: skip
-    if H5_LIMIT_S is None:
+    if EC5_LIMIT_S is None:
         out["limit"] = "TO FIX at registration"
     elif len(lat):
-        out["within_limit"] = bool(np.percentile(lat, 95) <= H5_LIMIT_S)
+        out["within_limit"] = bool(np.percentile(lat, 95) <= EC5_LIMIT_S)
     return out
 
 
@@ -218,17 +218,17 @@ def main() -> None:
     rows = [r for r in load(args.runs) if r["plans_file"] == args.plans.name]
     report = {"status": "REGISTERED" if REGISTERED else "DRAFT: not registered, not a confirmatory result",
               "plans_file": args.plans.name, "answers": len(rows),
-              "SQ1": sq1(plans, rows), "SQ2": {"H4": sq2(args.configurator)}, "SQ3": {"H5": sq3(rows)},
+              "SQ1": sq1(plans, rows), "SQ2": {"EC4": sq2(args.configurator)}, "SQ3": {"EC5": sq3(rows)},
               "descriptive": descriptive(rows)}  # fmt: skip
     out = args.out or args.runs.with_name(args.runs.stem + "_confirm.json")
     out.write_text(json.dumps(report, indent=1, default=float), encoding="utf-8")
     print(report["status"])
     s1 = report["SQ1"]
-    print(f"H1 decision {s1['H1']['decision']}  recall {s1['H1']['recall']}")
-    print(f"H2 {s1['H2']}")
-    print(f"H3 {s1['H3']['decision']}  fallback {s1['H3']['fallback_share']}")
+    print(f"EC1 decision {s1['EC1']['decision']}  recall {s1['EC1']['recall']}")
+    print(f"EC2 {s1['EC2']}")
+    print(f"EC3 {s1['EC3']['decision']}  fallback {s1['EC3']['fallback_share']}")
     print(f"Holm (SQ1): {s1['holm']}")
-    print(f"H4 {report['SQ2']['H4']}\nH5 {report['SQ3']['H5']}\n-> {out}")
+    print(f"EC4 {report['SQ2']['EC4']}\nH5 {report['SQ3']['EC5']}\n-> {out}")
 
 
 if __name__ == "__main__":

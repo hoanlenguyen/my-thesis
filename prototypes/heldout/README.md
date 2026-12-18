@@ -1,7 +1,7 @@
 # Held-out set: materials for the registered evaluation (draft, 21 Nov 2026)
 
 Nothing here is registered, and no system has read any held-out message. Keep it that way until the registration
-commit (keys, hypotheses with thresholds, `config_heldout.json` and the confirm script).
+commit (keys, evaluation criteria with thresholds, `config_heldout.json` and the confirm script).
 
 | File | What it is |
 |---|---|
@@ -14,8 +14,8 @@ commit (keys, hypotheses with thresholds, `config_heldout.json` and the confirm 
 | `keying_guide.md` | how the author keys the plans and how the second person checks them |
 | `config_heldout.json` | the frozen run configuration (draft; `TO FIX` items open) |
 | `run_heldout.py` | the runner: models x set-ups x runs, cloud fallback, closed loop with EMHASS, resumes |
-| `confirm_heldout.py` | the confirmatory analysis (H1-H3 with Holm, H4, H5), reads only the registered outputs |
-| `year_balance.py` | year simulation, energy balance: the yearly saving against the model's energy and cost (H5) |
+| `confirm_heldout.py` | the confirmatory analysis (EC1-EC3 with Holm, EC4, EC5), reads only the registered outputs |
+| `year_balance.py` | year simulation, energy balance: the yearly saving against the model's energy and cost (EC5) |
 
 ## Steps and who does them
 
@@ -31,10 +31,10 @@ commit (keys, hypotheses with thresholds, `config_heldout.json` and the confirm 
 
 ## Decisions for the registration (from `power.py`)
 
-- **H1 margin.** At the drafted margin of 0.05 and the pilot's discordance (Gemma 4 E4B and GPT-6 Luna disagreed on
+- **EC1 margin.** At the drafted margin of 0.05 and the pilot's discordance (Gemma 4 E4B and GPT-6 Luna disagreed on
   4 of 36 decisions), power 0.8 needs about 390 plans; 120 plans give 0.33. With a margin of 0.10, 120 plans give
-  0.89 (about 100 needed). **Decided 21 Nov 2026: margin 0.10** (H1 and H3).
-- **H2 null rate.** Against p0 = 0.95, at least 80 feasible committed house-days are needed even if every one is
+  0.89 (about 100 needed). **Decided 21 Nov 2026: margin 0.10** (EC1 and EC3).
+- **EC2 null rate.** Against p0 = 0.95, at least 80 feasible committed house-days are needed even if every one is
   met; the 120 cards have 80 plans keyed to commit at most (simple and change). With p0 = 0.90, 80 days give power
   0.78 at a true rate of 0.98. **Decided 21 Nov 2026: p0 = 0.90.**
 - **Houses.** **Decided 21 Nov 2026: `residential4` only** (thesis text changed to match). The cards use `residential4` only, the house of the pilots and the only OPSD house with a heat pump
@@ -56,8 +56,8 @@ commit (keys, hypotheses with thresholds, `config_heldout.json` and the confirm 
 - The closed loop with EMHASS (`--emhass`): `closed_loop.run` replans hourly through `emhass_gateway.emhass_mpc`;
   results are cached by plan and constraints (`<out>.loopcache.jsonl`), so identical requirements run once.
 - `run_heldout.py` resumes, and does not record a unit that failed outside the model (network, Ollama, EMHASS).
-- `confirm_heldout.py`: `REGISTERED = False` until the registration commit; H4 margin 0.20 EUR per week (both
-  comparisons), H5 limit 15 minutes (decided 22 Nov 2026); the tested small model is `BEST_SLM = gemma4-e4b`, the main candidate, named before the run.
+- `confirm_heldout.py`: `REGISTERED = False` until the registration commit; EC4 margin 0.20 EUR per week (both
+  comparisons), EC5 limit 15 minutes (decided 22 Nov 2026); the tested small model is `BEST_SLM = gemma4-e4b`, the main candidate, named before the run.
 
 ## Year simulation (built 22 Nov 2026; runs after the registration)
 

@@ -2,7 +2,7 @@
 
 The plan pilot scored the constraints a model reads from a household's plan against an answer key. Here the
 constraints go through the rest of the gateway on the real house-days: checker -> MPC -> control layer, and the
-household's requirements (the answer key) are checked on what the control layer actually did (H2), with the
+household's requirements (the answer key) are checked on what the control layer actually did (EC2), with the
 cost compared with the same plan given as exact parameters (the key) and with rules.
 
 No model is called: the constraints are the answers stored by the plan pilot (``plan_pilot/results.jsonl``),
