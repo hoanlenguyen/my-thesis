@@ -199,18 +199,18 @@ fallback. It is evaluated on measured data of a German home with PV, a
 heat pump, an electric vehicle and a simulated battery.
 
 In exploratory pilots, the small model Gemma 4 E4B, as a ReAct agent
-with the home's data and the MPC as tools, got nearly as many plans in
-everyday words right as the cloud model, and its committed plans met
-the requirements as often as exact parameters did. In earlier
-iterations it read plans nearly as well as the cloud model and decided
-as often correctly when to ask; a checker that turns failed answers
-into questions raised it two plans above the cloud model, whose errors
-were unneeded questions. As
-configurator it saved less than the cloud model in spring and about as
-much on several houses in autumn; a rule-based auto-tuner saved less than
-both in spring and about as much in autumn. The MPC
-solves within a second, and the language model handles a plan in a few
-seconds on a GPU and considerably longer on a laptop CPU.
+with the home's data and the MPC as tools, decided 19 of 22 plans in
+everyday words correctly, against 21 for the cloud model, but found
+fewer of the plans' requirements (recall 0.83 against 1.00); the plans
+it committed met their requirements as often as exact parameters did.
+In an earlier iteration, a checker that turns failed answers into
+questions brought it to the cloud model's level on the commit-or-ask
+decision. As configurator it saved less than the cloud model in spring
+and about as much on three houses in autumn; a rule-based auto-tuner
+saved less than both in spring and, in autumn, more on the main house
+and less on another. The MPC solves within a second; the language model
+handles a plan in about ten seconds on a GPU and in two to four minutes
+on four CPU cores shared with the MPC.
 
 The results suggest three design principles: narrow tasks for the
 model, deterministic checks around it, and local inference first. They
@@ -221,7 +221,7 @@ rest mostly on one house and the author's plans, so the plan results are explora
 
 \vspace{4pt}
 smart home energy management, energy gateway, small language model, large
-language model, edge computing, multi-agent system, model predictive
+language model, edge computing, language-model agents, model predictive
 control, plan interpretation, scoping review, Design
 Science Research
 
@@ -256,7 +256,7 @@ Finally, I wish to thank my family and my friends for their support
 throughout my education.
 
 \vspace{12pt}
-Oulu, November 2026
+Oulu, December 2026
 
 \vspace{6pt}
 Hoan Le
@@ -2105,7 +2105,7 @@ because they began before EMHASS was chosen as the gateway's optimiser;
 Sections~\ref{sec:emhassdemo} and~\ref{sec:onedevice} run the Household
 Assistant with EMHASS.
 
-The MPC schedules five devices (Table~\ref{tab:devices}). The language
+The MPC schedules five devices (Table~\ref{tab:mpcdevices}). The language
 models schedule none of them: the Household Assistant turns a message
 into requirements for these devices, and the Configurator sets two of
 the MPC's settings. The other loads of the house, such as the
@@ -2117,7 +2117,7 @@ would be one more load of the same kind.
 
 \begin{table}[htbp]
 \caption{Devices the MPC schedules and what the household can ask for.}
-\label{tab:devices}
+\label{tab:mpcdevices}
 \small
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}X>{\raggedright\arraybackslash}p{4.4cm}@{}}
 \toprule
@@ -2836,7 +2836,7 @@ temperature~0. All models used the same prompt.
 Dishwasher done before we're home please.'', sent at 07:00), Gemma 4
 E4B called \texttt{plan\_schedule} with the dishwasher due at 17:00 and
 the away period, read the times back, and committed. The MPC ran the
-dishwasher from 09:30 to 10:30 on solar power; the app gave the reason
+dishwasher from 09:30 to 10:30 on solar power; the answer for the app gave the reason
 (all of its 0.76\,kWh from solar, while the grid price in its window
 ranged from 0.323 to 0.355\,EUR/kWh) and the saving against starting at
 once (0.15\,EUR). The answer took 4.7 seconds and two tool calls.
@@ -2865,7 +2865,7 @@ Gemma 4 E4B & 14/14 & 19/22 & 0.67--0.95 & 0.86 / 0.83 & 9.9 & 9/9 (12) & 0 \\
 Gemma 4 E2B & 13/14 & 17/22 & 0.57--0.90 & 0.67 / 0.61 & 6.8 & 8/10 (13) & 0 \\
 Ministral 3 3B & 11/14 & 15/22 & 0.47--0.84 & 0.33 / 0.30 & 3.7 & 4/10 (12) & 0 \\
 Nemotron 3 Nano 4B & 10/14 & 12/22 & 0.35--0.73 & 0.50 / 0.52 & 26.5 & 2/4 (4) & 7 \\
-Ministral 3 8B & 4/14 & 9/22 & 0.23--0.61 & 0.00 / 0.00 & 6.6 & none & 0 \\
+Ministral 3 8B & 4/14 & 9/22 & 0.23--0.61 & n/a / 0.00 & 6.6 & none & 0 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -3079,7 +3079,7 @@ the saving.
 
 \begin{table}[htbp]
 \caption{Speed of the HEMS's parts on the laptop: Gemma 4 E4B on the
-22 pilot plans, and the closed-loop MPC (363 solves).}
+22 pilot plans (on the GPU on 3 of them), and the closed-loop MPC (363 solves).}
 \label{tab:edgebench}
 \small
 \begin{tabularx}{\textwidth}{@{}Xrrr@{}}
@@ -3241,7 +3241,26 @@ The answers below come from the pilots of Chapter~\ref{ch:results}:
 one house (three for the Configurator), 22 plans written by the author
 and one run per configuration. The registered evaluation
 (Section~\ref{sec:registered}) tests those of SQ2 and SQ3 (EC4, EC5),
-while those of SQ1 stay exploratory.
+while those of SQ1 stay exploratory. Table~\ref{tab:verdicts} judges
+each evaluation criterion of Section~\ref{sec:evaldesign} against these
+results.
+
+\begin{table}[htbp]
+\caption{Evaluation criteria and the pilots' results.}
+\label{tab:verdicts}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{3.8cm}X>{\raggedright\arraybackslash}p{2.6cm}@{}}
+\toprule
+Criterion & Threshold & Result (source) & Verdict \\
+\midrule
+EC1 & best small model within 0.10 of the cloud LLM on constraint recall and decision accuracy & decision accuracy 0.86 against 0.95, a gap of 0.09; recall 0.83 against 1.00, a gap of 0.17 (Table~\ref{tab:reactgateway}) & met on decisions, not met on recall \\
+EC2 & household requirements met on more than 90\,\% of feasible committed house-days & 9 of 9 feasible committed plans met (Table~\ref{tab:reactgateway}) & met, on 9 plans \\
+EC3 & with the checker and the cloud fallback, decision accuracy within 0.10 of the LLM's, fallback on at most 20\,\% of plans & not run with the present design; in the earlier structured-call design 0.95 against 0.86, fallback on 9\,\% of plans (Table~\ref{tab:structpilot}) & not assessed on the present design \\
+EC4 & Configurator at most 0.20\,EUR per week costlier than the auto-tuner and the LLM & held-out weeks are part of the registered evaluation (Section~\ref{sec:registered}); pilot weeks in Section~\ref{sec:configpilot} & not assessed (registered) \\
+EC5 & 95th-percentile time per plan at most 15 minutes on each device; yearly saving above the energy and cost of inference & household devices are part of the registered evaluation; laptop times in Section~\ref{sec:edgebench} & not assessed (registered) \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \textit{SQ1, interpreting household plans.} In the present design the
 Household Assistant is a ReAct agent: the model reads a message in
@@ -3284,16 +3303,18 @@ committed, at the same cost as the exact parameters; the plan it missed
 cannot be met by any system (Section~\ref{sec:looppilot}). These are single runs on 22 plans, in
 which a difference of one or two plans is within the noise.
 
-The answer from the pilots is that a well chosen small model of four to
-eight billion parameters, inside deterministic checks and rules in
-code, comes within two of 22 plans of a cloud LLM on the commit-or-ask
-decision and delivers the plans it commits as well as exact parameters
-do. Size alone is not enough: Ministral 3 8B, as large as Gemma, asked
-the household needlessly on most plans in both designs, an error the
-checker cannot correct, so the model has to be chosen on the task.
-Smaller models of one to three billion parameters were not enough
-unless they reasoned at length, which costs the time that local
-hardware lacks. This agrees with Belcak et al. (2025), who argue that
+The answer from the pilots is partly positive. A well chosen small
+model, inside deterministic checks and rules in code, comes within two
+of 22 plans of a cloud LLM on the commit-or-ask decision (EC1 met on
+decisions) and delivers the plans it commits as well as exact
+parameters do (EC2), but it finds fewer of the plans' requirements
+than the cloud model (EC1 not met on recall), and what the checks and
+the fallback add to the present design is not measured (EC3). Size
+alone is not enough: Ministral 3 8B, as large as Gemma, asked the
+household needlessly on most plans in both designs, an error the
+checker cannot correct, so the model has to be chosen on the task. The
+smaller Gemma 4 E2B decided 17 of the 22 plans correctly, so a smaller
+model is usable at some loss of accuracy. This agrees with Belcak et al. (2025), who argue that
 narrow, repeated tasks suit small models, and with
 El Makroum et al. (2026), where model size mattered most for the
 open-ended task of coordinating all appliances: here the open-ended
@@ -3349,8 +3370,11 @@ that code can apply exactly, such as the usual settings and the reading
 of clock times, is taken out of the model's task
 (Section~\ref{sec:reactpilot}). Second, put deterministic checks
 around the model: the checker, the backtest gate and the control layer
-close most of the distance between a small and a large model, which is
-what makes a small model sufficient. Third, run locally first and use
+decide what takes effect, so that a wrong answer of the small model
+becomes a question or a kept setting instead of a wrong action; in the
+earlier structured-call design the checker turned Gemma's two failed
+answers into questions, and what it adds to the present design is not
+measured (Table~\ref{tab:verdicts}). Third, run locally first and use
 the cloud only as an optional fallback. This split resembles that of
 Dong and Tran (2025), where a local model reads the user's intent and a
 cloud model writes the commands; here the commands come from the
@@ -3461,9 +3485,10 @@ and a field study in which households write their own plans, by text or
 voice in the user app (Section~\ref{sec:userapp}), would test the claim
 that the HEMS works without expert configuration and measure usability,
 which this thesis leaves out.
-\item \textit{Smaller and faster models.} The 4-billion-parameter model
-with reasoning matched the cloud model but needed minutes, and the
-3-billion-parameter model failed validation on most plans; fine-tuning or distilling a small model on the
+\item \textit{Smaller and faster models.} The smaller models were
+less accurate: Gemma 4 E2B decided 17 of the 22 plans correctly,
+Ministral 3 3B 15, and Nemotron 3 Nano 4B, which reasons before it
+answers, 12 at 26 seconds per plan; fine-tuning or distilling a small model on the
 plan schema could give the commit-or-ask decision without the reasoning
 time, so that a 4\,GB gateway board could run it.
 \item \textit{Richer schema and checker.} Constraints for conflicts the
@@ -3519,14 +3544,15 @@ auto-tuner with the same history in spring but not in autumn. On local hardware,
 second and the language model is the bottleneck: seconds per plan on a
 consumer GPU and 39 seconds on average, over a minute at worst, on a
 laptop CPU, which is acceptable for
-plans given hours ahead. Models below about four billion parameters
-were either too inaccurate or, with long reasoning, too slow.
+plans given hours ahead. Smaller models lost accuracy: Gemma 4 E2B
+decided 17 of the 22 plans correctly and the others 15 or fewer.
 
 The thesis contributes design knowledge for this class of systems:
 give the language model narrow tasks and leave the schedule and the
 switching to deterministic parts; let a checker and a backtest gate
-decide what takes effect, which closes most of the distance between a
-small and a large model; and run the model locally first, with the
+decide what takes effect, which in the pilots turned the small model's
+failed answers into questions instead of wrong commits; and run the
+model locally first, with the
 cloud only as a fallback that the household can switch off. It also
 contributes the artifact itself, a benchmark of household plans with
 answer keys, and a protocol for comparing small and large models on
