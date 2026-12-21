@@ -32,3 +32,6 @@ data/raw/*
 
 # Presentation videos (large; the slides and script are committed)
 presentation/*.mp4
+
+# Local copy of the compiled thesis (the build makes gateway_thesis.pdf)
+/thesis -Hoan Le.pdf
