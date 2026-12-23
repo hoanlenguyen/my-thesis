@@ -1172,8 +1172,8 @@ plans}, they translate what a household says into the inputs of an
 optimiser. Michelon et al. (2025) combine ReAct with few-shot
 prompting to extract the parameters a HEMS needs and report an average
 parameter retrieval accuracy of 88\,\%. Sanguinetti et al. (2025) map
-natural-language appliance preferences onto optimisation constraints
-for household batteries in an energy community. \textit{Scheduling},
+natural-language preferences onto optimisation constraints
+for household appliances in an energy community. \textit{Scheduling},
 agents plan loads themselves. El Makroum, Zwickl-Bernhard, and Kranzl (2026) coordinate
 several appliances with a ReAct orchestrator and specialist agents;
 Jonah et al. (2026) compare tool-calling agents on half-hourly prices
@@ -1236,8 +1236,10 @@ Wu et al. (2026) & selects and adapts MPC and MILP plans for household devices &
 of a control method instead of its inputs. Raghavan and Giridhar (2026) pair
 a zero-shot agent with MPC in a home, and the review's screening found
 first studies that automate MPC for buildings with language-model
-agents. None of the studies reviewed compares such an agent with a deterministic tuner
-that sees the same history, or runs it on a local SLM.
+agents. Demirel et al. (2026) let local models of 7 to 8 billion parameters
+choose between reinforcement learning controllers, but none of the
+studies reviewed configures an MPC with a local SLM, or compares such
+an agent with a deterministic tuner that sees the same history.
 
 Table~\ref{tab:chartsq2} charts the studies on SQ2. The language model
 writes reward functions or control code, selects or restricts the
@@ -1379,7 +1381,9 @@ language model produce schedules (El Makroum, Zwickl-Bernhard, \& Kranzl, 2026; 
 which needs a validator (Jonah et al., 2026), or interpret a single
 request into parameters or constraints
 (Michelon et al., 2025; Sanguinetti et al., 2025), and they mostly use large
-models in the cloud. Outside the energy domain, language models write
+models in the cloud. The closest work turns requests for EV charging
+into optimisation problems with a local model of 8 billion parameters
+(Mongaillard et al., 2024), but it covers only the car. Outside the energy domain, language models write
 whole optimisation models rather than the inputs of a fixed, hand-written one (Ramamonjison et al., 2023; AhmadiTeshnizi et al., 2024; Xiao et al., 2024). None was
 found that interprets household plans and their changes during the day
 for PV, battery, heat pump and EV together, decides when to ask the
