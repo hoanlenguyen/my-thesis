@@ -37,7 +37,9 @@ Bibliographic data were checked against Crossref (journal and proceedings DOIs),
 
 None recorded. This check was not run (see Summary).
 
-## Proposed corrections (not applied)
+## Proposed corrections (applied to the thesis on 23 December 2026)
+
+For F6, "[Preprint]" was dropped from every arXiv entry, including the note "presented at IEEE MASS 2025" for Islam et al. (2025).
 
 | # | Location | Error | Exact replacement |
 |---|----------|-------|-------------------|

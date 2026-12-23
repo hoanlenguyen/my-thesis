@@ -412,7 +412,7 @@ optimiser's parameters and settings.
 Language-model agents can bridge the gap between what a household says
 and what an optimiser needs. Recent work turns plain-language
 preferences into optimisation constraints
-(Sanguinetti et al., 2025; Michelon et al., 2025) or lets ReAct agents, which
+(Michelon et al., 2025; Sanguinetti et al., 2025) or lets ReAct agents, which
 alternate reasoning steps with tool calls (Yao et al., 2023), schedule
 appliances directly (El Makroum, Zwickl-Bernhard, \& Kranzl, 2026; Jonah et al., 2026). Direct
 schedulers come close to the optimum, but they also produced invented
@@ -815,7 +815,7 @@ of model.
 \toprule
 Aspect & Small language model (SLM) & Large language model (LLM) \\
 \midrule
-Size & up to about 10 billion parameters (Lu et al., 2024; Belcak et al., 2025) & larger, often not disclosed by the provider \\
+Size & up to about 10 billion parameters (Belcak et al., 2025; Lu et al., 2024) & larger, often not disclosed by the provider \\
 Where it runs & the user's own device: a laptop, mini PC or edge board (Islam et al., 2025) & the provider's data centre, reached through a cloud API \\
 Cost per call & none beyond the energy of the device & a price per token read and written \\
 Privacy & the household's data stay in the home & each prompt is sent to the provider \\
@@ -1002,7 +1002,7 @@ Concept & Definition & Example & In this thesis \\
 \midrule
 Physical AI & AI that senses and acts on the physical world (NVIDIA, n.d.-c); in robotics, intelligent robots whose body is part of their intelligence (Miriyev \& Kovač, 2020) & factory robots, self-driving cars & the HEMS acts on the home through its devices: charger, heat pump, battery, appliances \\
 Embodied AI & agents that learn by interacting with their surroundings through a body (Duan et al., 2022) & a robot that navigates a room & not used: the HEMS has no body and does not learn by moving \\
-Edge AI & AI computed on or near the devices that produce the data (Zhou et al., 2019; Qu et al., 2025) & speech recognition on a phone, a camera that detects people & the SLM runs on the home gateway (level 3 of Zhou et al. (2019): inference on the device, training in the cloud) \\
+Edge AI & AI computed on or near the devices that produce the data (Qu et al., 2025; Zhou et al., 2019) & speech recognition on a phone, a camera that detects people & the SLM runs on the home gateway (level 3 of Zhou et al. (2019): inference on the device, training in the cloud) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1181,7 +1181,7 @@ and find that native function calling outperforms text-parsed actions
 and that low cost does not guarantee feasible behaviour, so they
 recommend a deterministic validator before any device is switched.
 Multi-agent designs for home and building energy management are
-appearing (Jung, 2026b; Yang et al., 2025; Liu et al., 2025), and
+appearing (Jung, 2026b; Liu et al., 2025; Yang et al., 2025), and
 Zhang and Chen (2024) use a language model to make building control
 interpretable. Across these studies, reliability came
 from what surrounds the model (a validator, a solver, a fixed schema)
@@ -1384,7 +1384,7 @@ request into parameters or constraints
 models in the cloud. The closest work turns requests for EV charging
 into optimisation problems with a local model of 8 billion parameters
 (Mongaillard et al., 2024), but it covers only the car. Outside the energy domain, language models write
-whole optimisation models rather than the inputs of a fixed, hand-written one (Ramamonjison et al., 2023; AhmadiTeshnizi et al., 2024; Xiao et al., 2024). None was
+whole optimisation models rather than the inputs of a fixed, hand-written one (AhmadiTeshnizi et al., 2024; Ramamonjison et al., 2023; Xiao et al., 2024). None was
 found that interprets household plans and their changes during the day
 for PV, battery, heat pump and EV together, decides when to ask the
 household, and checks the result before execution; and none tests
@@ -1398,7 +1398,7 @@ found first studies for buildings. Households that run an optimiser such as EMHA
 set its parameters by hand (EMHASS contributors, 2026), complicated systems slow
 their adoption (Tuomela et al., 2021), and evaluations of MPC
 in homes compare it with rule-based or other control strategies
-(Seal et al., 2019; Blonsky et al., 2022). No study was found that lets an agent
+(Blonsky et al., 2022; Seal et al., 2019). No study was found that lets an agent
 configure an MPC from a house's own history, compares it with a
 deterministic auto-tuner that sees the same history, runs it on an SLM, or evaluates against a tuned rather than a default optimiser.
 
@@ -3803,22 +3803,23 @@ sufficient.
 \begin{hangparas}{0.7cm}{1}
 Abstreiter, M., Tarkoma, S., \& Morabito, R. (2025). \textit{Sometimes
 painful but certainly promising: Feasibility and trade-offs of language
-model inference at the edge} (arXiv:2503.09114) [Preprint]. arXiv.
+model inference at the edge} (arXiv:2503.09114). arXiv.
 \url{https://doi.org/10.48550/arXiv.2503.09114}
 
 AhmadiTeshnizi, A., Gao, W., \& Udell, M. (2024). OptiMUS: Scalable
 optimization modeling with (MI)LP solvers and large language models. In
 \textit{Proceedings of the 41st International Conference on Machine
-Learning} (PMLR 235). \url{https://arxiv.org/abs/2402.10172}
+Learning} (Vol. 235, pp. 577--596). PMLR.
+\url{https://proceedings.mlr.press/v235/ahmaditeshnizi24a.html}
 
 Akkudoktor-EOS contributors. (2026). \textit{Akkudoktor-EOS: Energy
-Optimization System} (Version 0.3.0) [Computer software]. Retrieved 11
-December 2026, from \url{https://github.com/Akkudoktor-EOS/EOS}
+Optimization System} (Version 0.3.0) [Computer software]. Retrieved December
+11, 2026, from \url{https://github.com/Akkudoktor-EOS/EOS}
 
-AMD. (n.d.-a). \textit{AMD Ryzen 7 8845HS}. Retrieved 11 December 2026,
+AMD. (n.d.-a). \textit{AMD Ryzen 7 8845HS}. Retrieved December 11, 2026,
 from \url{https://www.amd.com/en/products/processors/laptop/ryzen/8000-series/amd-ryzen-7-8845hs.html}
 
-AMD. (n.d.-b). \textit{AMD Ryzen AI 9 365}. Retrieved 11 December 2026,
+AMD. (n.d.-b). \textit{AMD Ryzen AI 9 365}. Retrieved December 11, 2026,
 from \url{https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-9-365.html}
 
 Arksey, H., \& O'Malley, L. (2005). Scoping studies: Towards a
@@ -3849,7 +3850,7 @@ Energy Reviews, 45}, 318--335.
 
 Belcak, P., Heinrich, G., Diao, S., Fu, Y., Dong, X., Muralidharan, S.,
 Lin, Y. C., \& Molchanov, P. (2025). \textit{Small language models are
-the future of agentic AI} [Preprint]. arXiv:2506.02153.
+the future of agentic AI} (arXiv:2506.02153). arXiv.
 \url{https://doi.org/10.48550/arXiv.2506.02153}
 
 Bhatt, K., Lin, X., Amos, M., Salim, F. D., \& Hu, W. (2026).
@@ -3875,7 +3876,7 @@ of heuristic, deterministic, and stochastic control methods.
 \url{https://doi.org/10.1016/j.apenergy.2022.119770}
 
 Bundesnetzagentur. (n.d.). \textit{EEG-Vergütungssätze: Archiv}
-[Archive of EEG feed-in rates]. Retrieved 1 November 2026, from
+[Archive of EEG feed-in rates]. Retrieved November 1, 2026, from
 \url{https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/ErneuerbareEnergien/EEG_Foerderung/Archiv_VergSaetze/start.html}
 
 Choi, Y., Jung, D., \& Kim, H. (2025). DESAMO: A device for
@@ -3955,14 +3956,14 @@ energy management work for consumers}.
 \url{https://es.catapult.org.uk/insight/making-home-energy-management-work-for-consumers/}
 
 evcc. (n.d.-a). \textit{External limit (§14a, §9)}. evcc documentation.
-Retrieved 26 November 2026, from
+Retrieved November 26, 2026, from
 \url{https://docs.evcc.io/en/external-limit/}
 
-evcc. (n.d.-b). \textit{Vehicles}. evcc documentation. Retrieved 26
-November 2026, from \url{https://docs.evcc.io/en/features/vehicle/}
+evcc. (n.d.-b). \textit{Vehicles}. evcc documentation. Retrieved November
+26, 2026, from \url{https://docs.evcc.io/en/features/vehicle/}
 
 evcc. (2026). \textit{evcc} (Version 0.320.0) [Computer software].
-Retrieved 11 December 2026, from \url{https://docs.evcc.io}
+Retrieved December 11, 2026, from \url{https://docs.evcc.io}
 
 Farzaneh, A., \& Simeone, O. (2026). \textit{Think short, defer smart,
 act, and repeat: Calibrated reasoning and uncertainty-aware deferral for
@@ -3975,7 +3976,7 @@ Accurate quantization for generative pre-trained transformers. In
 Representations (ICLR 2023)}. \url{https://openreview.net/forum?id=tcbBPnfwxS}
 
 Fraunhofer ISE. (n.d.). \textit{Energy-Charts: Day-ahead spot market
-prices} [Data set]. Retrieved 30 October 2026, from
+prices} [Data set]. Retrieved October 30, 2026, from
 \url{https://www.energy-charts.info}
 
 Gemma Team. (2026). \textit{Gemma 4 technical report}
@@ -3983,7 +3984,7 @@ Gemma Team. (2026). \textit{Gemma 4 technical report}
 \url{https://doi.org/10.48550/arXiv.2607.02770}
 
 ggml-org. (2026). \textit{llama.cpp: LLM inference in C/C++} [Computer
-software]. Retrieved 11 December 2026, from
+software]. Retrieved December 11, 2026, from
 \url{https://github.com/ggml-org/llama.cpp}
 
 Giudici, M., Sironi, A., Villa, I., Scherini, S., \& Garzotto, F.
@@ -4011,7 +4012,7 @@ science in information systems research. \textit{MIS Quarterly, 28}(1),
 75--105. \url{https://doi.org/10.2307/25148625}
 
 Home Assistant. (n.d.). \textit{Assist: Talk to your smart home}.
-Home Assistant documentation. Retrieved 11 November 2026, from
+Home Assistant documentation. Retrieved November 11, 2026, from
 \url{https://www.home-assistant.io/voice_control/}
 
 Huang, X., Shen, L., Ma, Z., \& Zheng, Y. (2026). Toward
@@ -4027,13 +4028,12 @@ management system, Part 10-1: Open automated demand response} (IEC
 Islam, M. R., Deng, B., Dhar, N., Nguyen, T. N., He, S., Shi, Y., \&
 Suo, K. (2025). \textit{Characterizing and understanding energy
 footprint and efficiency of small language model on edges}
-(arXiv:2511.11624) [Preprint; presented at IEEE MASS 2025]. arXiv.
-\url{https://doi.org/10.48550/arXiv.2511.11624}
+(arXiv:2511.11624). arXiv.
 \url{https://doi.org/10.48550/arXiv.2511.11624}
 
 Jonah, S., Moses, Q., Babatunde, A., Ajao-Olarinoye, M., \& Bammeke, D.
-(2026). LLMs for agentic home energy management [Preprint].
-arXiv:2607.04569. \url{https://doi.org/10.48550/arXiv.2607.04569}
+(2026). \textit{LLMs for agentic home energy management}
+(arXiv:2607.04569). arXiv. \url{https://doi.org/10.48550/arXiv.2607.04569}
 
 Jung, W. (2026a). \textit{A comprehensive evaluation framework for
 conversational home energy management systems} (arXiv:2610.00073).
@@ -4075,7 +4075,7 @@ Simulation Technology and its Applications (CCSSTA)} (pp. 69--74). IEEE.
 
 Lu, Z., Li, X., Cai, D., Yi, R., Liu, F., Zhang, X., Lane, N. D., \&
 Xu, M. (2024). \textit{Small language models: Survey, measurements, and
-insights} [Preprint]. arXiv:2409.15790.
+insights} (arXiv:2409.15790). arXiv.
 \url{https://doi.org/10.48550/arXiv.2409.15790}
 
 Masood, M., Vasisht, D., \& Gupta, I. (2026). \textit{Trail: Accurate
@@ -4112,26 +4112,26 @@ brings native reasoning to enterprise agents} [Blog post]. IBM Research.
 \url{https://research.ibm.com/blog/introducing-granite-4-2}
 
 NVIDIA. (n.d.-a). \textit{GeForce RTX 40 series laptops: Compare
-specs}. Retrieved 11 December 2026, from
+specs}. Retrieved December 11, 2026, from
 \url{https://www.nvidia.com/en-us/geforce/laptops/compare/}
 
 NVIDIA. (n.d.-b). \textit{Jetson Orin Nano Super Developer Kit}.
-Retrieved 11 December 2026, from
+Retrieved December 11, 2026, from
 \url{https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/}
 
 NVIDIA. (n.d.-c). \textit{What is physical AI?} NVIDIA Glossary.
-Retrieved 11 December 2026, from
+Retrieved December 11, 2026, from
 \url{https://www.nvidia.com/en-us/glossary/generative-physical-ai/}
 
 NVIDIA. (2026, March 17). \textit{Nemotron 3 Nano 4B: A compact hybrid
 model for efficient local AI} [Blog post]. Hugging Face.
 \url{https://huggingface.co/blog/nvidia/nemotron-3-nano-4b}
 
-Ollama. (2026). \textit{Ollama} [Computer software]. Retrieved 11
-December 2026, from \url{https://github.com/ollama/ollama}
+Ollama. (2026). \textit{Ollama} [Computer software]. Retrieved December
+11, 2026, from \url{https://github.com/ollama/ollama}
 
 Open Home Foundation. (2026). \textit{Home Assistant: Home energy
-management} (Version 2026.12) [Computer software]. Retrieved 11 December
+management} (Version 2026.12) [Computer software]. Retrieved December 11,
 2026, from \url{https://www.home-assistant.io/docs/energy/}
 
 Open Power System Data. (2020). \textit{Data package: Household data}
@@ -4139,11 +4139,11 @@ Open Power System Data. (2020). \textit{Data package: Household data}
 \url{https://data.open-power-system-data.org/household_data/2020-04-15/}
 
 OpenEMS Association. (2026). \textit{OpenEMS: Open source energy
-management system} (Version 2026.12.0) [Computer software]. Retrieved 11
-December 2026, from \url{https://github.com/OpenEMS/openems}
+management system} (Version 2026.12.0) [Computer software]. Retrieved December
+11, 2026, from \url{https://github.com/OpenEMS/openems}
 
 openHAB Community. (2026). \textit{openHAB} (Version 5.2.5) [Computer
-software]. Retrieved 11 December 2026, from \url{https://www.openhab.org}
+software]. Retrieved December 11, 2026, from \url{https://www.openhab.org}
 
 Peffers, K., Tuunanen, T., Rothenberger, M. A., \& Chatterjee, S.
 (2007). A design science research methodology for information systems
@@ -4182,11 +4182,11 @@ on their natural language descriptions. In \textit{Proceedings of the
 NeurIPS 2022 Competitions Track} (PMLR 220, pp. 189--203).
 \url{https://proceedings.mlr.press/v220/ramamonjison23a.html}
 
-Raspberry Pi Ltd. (n.d.-a). \textit{Raspberry Pi 5}. Retrieved 11
-December 2026, from \url{https://www.raspberrypi.com/products/raspberry-pi-5/}
+Raspberry Pi Ltd. (n.d.-a). \textit{Raspberry Pi 5}. Retrieved December
+11, 2026, from \url{https://www.raspberrypi.com/products/raspberry-pi-5/}
 
 Raspberry Pi Ltd. (n.d.-b). \textit{Raspberry Pi AI HAT+ 2}. Retrieved
-11 December 2026, from \url{https://www.raspberrypi.com/products/ai-hat-plus-2/}
+December 11, 2026, from \url{https://www.raspberrypi.com/products/ai-hat-plus-2/}
 
 Ruhnau, O., Hirth, L., \& Praktiknjo, A. (2019). Time series of heat
 demand and heat pump efficiency for energy system modeling.
@@ -4199,13 +4199,13 @@ Ruhnau, O., \& Muessel, J. (2023). \textit{When2Heat heating profiles}
 
 Sanguinetti, M., Perniciano, A., Zedda, L., Loddo, A., Di Ruberto, C.,
 \& Atzori, M. (2025). \textit{From user preferences to optimization
-constraints using large language models} [Preprint]. arXiv:2503.21360.
-\url{https://arxiv.org/abs/2503.21360}
+constraints using large language models} (arXiv:2503.21360). arXiv.
+\url{https://doi.org/10.48550/arXiv.2503.21360}
 
 Seal, S., Boulet, B., \& Dehkordi, V. R. (2019). \textit{Centralized
 model predictive control strategy for thermal comfort and residential
-energy management} [Preprint]. arXiv:1912.06943.
-\url{https://arxiv.org/abs/1912.06943}
+energy management} (arXiv:1912.06943). arXiv.
+\url{https://doi.org/10.48550/arXiv.1912.06943}
 
 Sha, L. (2001). Using simplicity to control complexity. \textit{IEEE
 Software, 18}(4), 20--28. \url{https://doi.org/10.1109/MS.2001.936213}
@@ -4277,8 +4277,8 @@ energy management. In \textit{2025 44th Chinese Control Conference
 
 Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., \& Cao,
 Y. (2023). ReAct: Synergizing reasoning and acting in language models.
-\textit{International Conference on Learning Representations (ICLR
-2023)}. \url{https://doi.org/10.48550/arXiv.2210.03629}
+In \textit{The Eleventh International Conference on Learning
+Representations (ICLR 2023)}. \url{https://openreview.net/forum?id=WE_vluYUL-X}
 
 Zaregarizi, S., \& Yavari, K. (2026). OccuReward: LLM-guided
 occupant-centric reward shaping for demographic equity in
