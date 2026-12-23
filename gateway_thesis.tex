@@ -414,7 +414,7 @@ and what an optimiser needs. Recent work turns plain-language
 preferences into optimisation constraints
 (Sanguinetti et al., 2025; Michelon et al., 2025) or lets ReAct agents, which
 alternate reasoning steps with tool calls (Yao et al., 2023), schedule
-appliances directly (El Makroum et al., 2026; Jonah et al., 2026). Direct
+appliances directly (El Makroum, Zwickl-Bernhard, \& Kranzl, 2026; Jonah et al., 2026). Direct
 schedulers come close to the optimum, but they also produced invented
 schedules and misstated deadlines, and their authors recommend a
 deterministic validator before any device is switched
@@ -429,7 +429,7 @@ Small language models (SLMs) are compact enough to run on the gateway
 itself, and they now run on edge boards such as the
 Raspberry Pi and the Jetson Orin Nano (Islam et al., 2025).
 They are, however, less capable: in the agentic scheduler of
-El Makroum et al. (2026), only the largest of three open models
+El Makroum, Zwickl-Bernhard, and Kranzl (2026), only the largest of three open models
 coordinated several appliances at once. Whether an SLM is
 accurate enough to interpret a household's plans and configure an
 optimiser, and what a deterministic harness (the software around the
@@ -821,7 +821,7 @@ Cost per call & none beyond the energy of the device & a price per token read an
 Privacy & the household's data stay in the home & each prompt is sent to the provider \\
 Availability & works without an internet connection & needs the internet connection and the provider's service \\
 Speed & depends on the device: a few seconds per plan on a laptop GPU and about 40 seconds on its CPU (Section~\ref{sec:edgebench}) & about 7 seconds per plan for the cloud LLM of this thesis (Section~\ref{sec:reactpilot}) \\
-Capability & enough for many narrow, repeated tasks of agentic systems (Belcak et al., 2025); weaker on open tasks such as coordinating many appliances (El Makroum et al., 2026) & stronger on harder reasoning and general conversation \\
+Capability & enough for many narrow, repeated tasks of agentic systems (Belcak et al., 2025); weaker on open tasks such as coordinating many appliances (El Makroum, Zwickl-Bernhard, \& Kranzl, 2026) & stronger on harder reasoning and general conversation \\
 In this thesis & Gemma 4 E4B and E2B, Ministral 3 8B and 3B, Nemotron 3 Nano 4B & GPT-6 Luna \\
 \bottomrule
 \end{tabularx}
@@ -1153,6 +1153,15 @@ configure is kept safe (Section~\ref{sec:optsafe}), and what is known
 about running such models on local hardware in home energy management
 (Section~\ref{sec:slmhems}, SQ3).
 
+Tables~\ref{tab:chartsq1} to~\ref{tab:chartsq3} chart the 27 studies
+that the scoping review includes (Table~\ref{tab:slrstages}). Each study
+appears once, under the sub-question it addresses most directly: 12
+under SQ1, 7 under SQ2 and 8 under SQ3. The results are those the
+studies report; tasks, data and baselines differ, so the numbers cannot
+be compared between rows. The text also discusses studies outside the
+tables: some whose full texts were not retrieved or did not meet the
+criteria, and background literature.
+
 \subsection{Interpreting plans and configuring optimisers}
 \label{sec:lmhems}
 
@@ -1165,18 +1174,63 @@ prompting to extract the parameters a HEMS needs and report an average
 parameter retrieval accuracy of 88\,\%. Sanguinetti et al. (2025) map
 natural-language appliance preferences onto optimisation constraints
 for household batteries in an energy community. \textit{Scheduling},
-agents plan loads themselves. El Makroum et al. (2026) coordinate
+agents plan loads themselves. El Makroum, Zwickl-Bernhard, and Kranzl (2026) coordinate
 several appliances with a ReAct orchestrator and specialist agents;
 Jonah et al. (2026) compare tool-calling agents on half-hourly prices
 and find that native function calling outperforms text-parsed actions
 and that low cost does not guarantee feasible behaviour, so they
 recommend a deterministic validator before any device is switched.
 Multi-agent designs for home and building energy management are
-appearing (Jung, 2026; Yang et al., 2025; Liu et al., 2025), and
+appearing (Jung, 2026b; Yang et al., 2025; Liu et al., 2025), and
 Zhang and Chen (2024) use a language model to make building control
 interpretable. Across these studies, reliability came
 from what surrounds the model (a validator, a solver, a fixed schema)
 rather than from the model alone.
+
+Table~\ref{tab:chartsq1} charts the studies on SQ1. Most run the
+language model as a cloud service; two rely on models of 7 to 8 billion
+parameters (Michelon et al., 2025; Mongaillard et al., 2024). The checks around
+the model range from none to a solver that tests feasibility and a
+household that approves the plan.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.43cm}@{}}
+\caption{Included studies on SQ1: interpreting household plans and requests.}\label{tab:chartsq1}\\
+\toprule
+Study & Task of the language model & Model & Checks around the model & Evaluation and main result \\
+\midrule
+\endfirsthead
+\toprule
+Study & Task of the language model & Model & Checks around the model & Evaluation and main result \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+El Makroum, Zwickl-Bernhard, and Kranzl (2026) & schedules three appliances from a request, with an orchestrator and specialist agents & Llama 3.3 70B, Qwen 3 32B, gpt-oss-120b (cloud) & screens inputs for misuse and requests outside its task & real day-ahead prices, against a MILP optimum: only Llama 3.3 70B scheduled all appliances in every run \\
+\addlinespace[5pt]
+El Makroum, Zwickl-Bernhard, Kranzl, and Auer (2026) & answers an aggregator's flexibility request for a home battery & gpt-oss-120b (cloud) & MILP solver tests feasibility; the household approves & six scenarios, five runs each: exchanges complete in under 12~s \\
+\addlinespace[5pt]
+Giudici et al. (2025) & writes Home Assistant routines from commands & GPT-3.5, GPT-4, Llama 2, Mixtral, Code Llama (cloud) & none reported & 40 commands and a study with 56 users: GPT models mostly gave valid routines, the open models rarely or never \\
+\addlinespace[5pt]
+He and Jazizadeh (2025) & controls and schedules devices, analyses energy use and cost & GPT-4o (cloud) & acts only on devices known to the system & 120 queries on each of four home datasets: accuracy 86\,\% for device control, 74\,\% for scheduling, 49\,\% for cost estimates \\
+\addlinespace[5pt]
+Jonah et al. (2026) & schedules several appliances through tool calls & five models, among them Claude Sonnet 4.6 and Llama 3.3 70B (cloud) & recommends a deterministic validator before any device is switched & 12 tariff days and a seven-day run: 96.7 to 98.0\,\% of the saving possible between an off-peak timer and the MILP optimum \\
+\addlinespace[5pt]
+Jung (2026a) & answers energy questions and controls devices in a dialogue & GPT-4o-mini (cloud) & not the subject; the LLM that scores the dialogues is validated with human coders & 970 dialogues with simulated users: the 23 metrics tell four system designs apart \\
+\addlinespace[5pt]
+Jung (2026b) & analyses energy use, advises, and controls devices with 36 tools & not stated; supports cloud and local models & asks when a request is unclear; confirms device actions & 105 runs with simulated users: 98.1\,\% of goals reached, 35.6~s mean response time \\
+\addlinespace[5pt]
+King et al. (2024) & turns loosely stated goals into device actions and routines & GPT-3.5, GPT-4, Llama 2 & tests whether the goal can be reached; filters devices; takes user feedback & survey with 20 people and a test home with 7: creative plans, but recurring failures \\
+\addlinespace[5pt]
+Michelon et al. (2025) & extracts the parameters of a HEMS in a dialogue & Mistral 7B & asks again when a value is missing or has the wrong format & 20 simulated dialogues per difficulty level: 88\,\% of parameters right on average, 79\,\% at the hardest level \\
+\addlinespace[5pt]
+Mongaillard et al. (2024) & turns a request for EV charging into an optimisation problem and solves it & Llama 3 8B through Ollama & none reported & 800 requests: a larger set of candidate problems can lower the recognition accuracy \\
+\addlinespace[5pt]
+Sanguinetti et al. (2025) & turns Italian appliance preferences into constraints & five models, among them GPT-3.5 and an Italian Llama 3 & none reported & 26 requests: best average accuracy 0.64; the authors judge prompting alone inadequate \\
+\addlinespace[5pt]
+Wu et al. (2026) & selects and adapts MPC and MILP plans for household devices & not stated & the resident authorises the plan; otherwise a fallback runs & building simulation of two cities, simulated residents checked against 584 human judgements: highest acceptance, lowest energy use in the event \\
+\end{longtable}}
 
 \textit{Configuring an optimiser}, language models choose the settings
 of a control method instead of its inputs. Raghavan and Giridhar (2026) pair
@@ -1184,6 +1238,41 @@ a zero-shot agent with MPC in a home, and the review's screening found
 first studies that automate MPC for buildings with language-model
 agents. None of the studies reviewed compares such an agent with a deterministic tuner
 that sees the same history, or runs it on a local SLM.
+
+Table~\ref{tab:chartsq2} charts the studies on SQ2. The language model
+writes reward functions or control code, selects or restricts the
+actions of a reinforcement learning controller, or sets the temperature
+setpoints itself. None of the seven tunes the parameters of an MPC, and
+three concern office buildings.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.43cm}@{}}
+\caption{Included studies on SQ2: configuring an optimiser or controller.}\label{tab:chartsq2}\\
+\toprule
+Study & What the language model sets & Controlled system & Model & Evaluation and main result \\
+\midrule
+\endfirsthead
+\toprule
+Study & What the language model sets & Controlled system & Model & Evaluation and main result \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Bhatt et al. (2026) & heating and cooling setpoints of each zone & five-zone office & GPT model (cloud) & building simulation, six climate and season scenarios: best balance of energy and comfort among the controllers compared \\
+\addlinespace[5pt]
+Demirel et al. (2026) & the choice or weighting of reinforcement learning controllers & heat pump of a home & Mistral 7B and Llama 3.1 8B (local), DeepSeek-Chat, GPT-4.1 & building simulation: up to 5.1\,\% more reward than the best controller alone \\
+\addlinespace[5pt]
+Purnananda et al. (2026) & the code of a charging policy, improved over several rounds & EV of a home, with discharge to the grid & GPT-4o (cloud) & simulation with data of one household: a readable policy reached 118\,\% of the baseline profit \\
+\addlinespace[5pt]
+Shioda et al. (2026) & hourly heat pump setpoints & office with thermal storage & gpt-oss-20b, fine-tuned; GPT-5, GPT-4o (cloud) & simulation against the exact optimum (60.8~kg CO$_2$): fine-tuning lowered emissions from 70.5 to 61.2~kg \\
+\addlinespace[5pt]
+Sommer et al. (2025) & the code of a battery policy, improved over several rounds & PV and battery of a home, dynamic prices & Gemini 2.5 Flash (cloud) & seven simulated days: profit of up to 6.20~EUR, against a cost of 10.70~EUR without a battery, close to the LP optimum \\
+\addlinespace[5pt]
+Zaregarizi and Yavari (2026) & the reward function of a reinforcement learning controller & district of five homes & Gemini (cloud) & simulation: comfort more evenly shared and cost 3.2\,\% lower than in the first round, but still above a rule-based controller \\
+\addlinespace[5pt]
+Zhong et al. (2026) & the set of actions a reinforcement learning controller may take & seven-zone office & Llama 3 8B, fine-tuned & calibrated simulation: 39.1\,\% lower share of dissatisfied occupants than the best plain reinforcement learning controller for comfort \\
+\end{longtable}}
 
 The interpreting role has a counterpart outside the energy domain, where
 language models write whole optimisation models. The NL4Opt competition
@@ -1220,7 +1309,7 @@ would leave the safe region (Sha, 2001). The deterministic checker and control l
 
 Evidence from home energy management suggests that model size matters
 most when the task is open-ended. In the agentic scheduler of
-El Makroum et al. (2026), three open-weight models scheduled single
+El Makroum, Zwickl-Bernhard, and Kranzl (2026), three open-weight models scheduled single
 appliances perfectly, but only the largest, Llama-3.3-70B, coordinated
 all appliances in every scenario. On the cost side, Islam et al. (2025) measured
 the energy footprint of SLMs such as Llama 3.2, Phi-3 Mini and
@@ -1231,6 +1320,44 @@ analyse the user's intent with a local SLM and hand it to an
 online LLM to generate the device commands, which they report keeps
 service quality while protecting privacy: a split between local and
 cloud LLMs, as in the cloud fallback of this thesis.
+
+Table~\ref{tab:chartsq3} charts the studies on SQ3. Seven of the eight
+turn commands into actions of smart-home devices, and only
+Gupta and Haider (2025) aim to save energy; of the eight, they are also the
+only ones to report the power that a board draws while the model runs. The eighth,
+Farzaneh and Simeone (2026), has no energy task and is included as
+background on when a local model should hand over to a cloud model.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.43cm}@{}}
+\caption{Included studies on SQ3: small language models and local hardware.}\label{tab:chartsq3}\\
+\toprule
+Study & Task of the language model & Model & Hardware & Evaluation and main result \\
+\midrule
+\endfirsthead
+\toprule
+Study & Task of the language model & Model & Hardware & Evaluation and main result \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Birkmose et al. (2025) & commands to Home Assistant actions, with a text reply & Qwen 2.5 0.5B and 1.5B, fine-tuned & CPU only, 2 or 4 cores & 80 to 86\,\% accuracy on human and unfamiliar requests; about 6~s per request with the 0.5B model on 4 cores; 4-bit quantisation costs accuracy \\
+\addlinespace[5pt]
+Choi et al. (2025) & speech to device actions, for elderly users & Qwen 2.5 Omni 3B & Jetson Orin Nano & 300 recordings: 98\,\% of intents right; about 5.3~s per request \\
+\addlinespace[5pt]
+Farzaneh and Simeone (2026) & steps of a reasoning agent; uncertain steps go to a larger model & DeepSeek-R1 distilled, 7B; 14B or 32B as the larger model & not stated & four general benchmarks: 43 to 65\,\% less reasoning than with handover alone, at a guaranteed rate of cloud calls \\
+\addlinespace[5pt]
+Gupta and Haider (2025) & voice commands to lighting, with a learned lighting policy & Llama 3.2 1B, 1-bit & Raspberry Pi 4 & simulation of two homes: 32\,\% less lighting energy than with rules; 195~ms and 3.8~W on the board \\
+\addlinespace[5pt]
+Huang et al. (2026) & commands to device plans, adapted to the user & Llama 3 8B, fine-tuned & local server; optional cloud LLM with filtered queries & 100 commands and a study with 100 users: better than other local assistants, similar to GPT-3.5, behind GPT-4 \\
+\addlinespace[5pt]
+Lim et al. (2026) & commands to device actions; learns preferences & Llama 3.2 3B through Ollama & not stated & 90 commands: 86.7\,\% of direct commands right in 10.5~s, faster than three other assistants on the same model \\
+\addlinespace[5pt]
+Masood et al. (2026) & commands to device actions, chosen from the devices in the home & Qwen 3.5 4B, adapted to choose among options & one RTX A4500 GPU & 85.3\,\% right in changed homes, against 69.8\,\% for the fine-tuned base model; 0.17~s median on standard requests \\
+\addlinespace[5pt]
+Zhang et al. (2026) & commands to device actions & Qwen 3 and 3.5 (4B, 9B) and Qwen 3.6 35B, pruned & not stated & over 19,500 requests: small dense models tolerate little pruning, the mixture-of-experts model much more \\
+\end{longtable}}
 
 Belcak et al. (2025) argue that SLMs are sufficient and more
 economical for most calls in agentic systems, which repeat a few narrow
@@ -1248,7 +1375,7 @@ and~\ref{sec:configpilot} report pilots).
 The studies above leave one gap for each sub-question.
 
 \textit{Interpreting household plans (SQ1).} The studies either let the
-language model produce schedules (El Makroum et al., 2026; Jonah et al., 2026),
+language model produce schedules (El Makroum, Zwickl-Bernhard, \& Kranzl, 2026; Jonah et al., 2026),
 which needs a validator (Jonah et al., 2026), or interpret a single
 request into parameters or constraints
 (Michelon et al., 2025; Sanguinetti et al., 2025), and they mostly use large
@@ -3420,7 +3547,7 @@ checker cannot correct, so the model has to be chosen on the task. The
 smaller Gemma 4 E2B decided 17 of the 22 plans correctly, so a smaller
 model is usable at some loss of accuracy. This agrees with Belcak et al. (2025), who argue that
 narrow, repeated tasks suit SLMs, and with
-El Makroum et al. (2026), where model size mattered most for the
+El Makroum, Zwickl-Bernhard, and Kranzl (2026), where model size mattered most for the
 open-ended task of coordinating all appliances: here the open-ended
 part, the schedule, is left to the MPC, and the model only states the
 household's requirements.
@@ -3721,6 +3848,16 @@ Lin, Y. C., \& Molchanov, P. (2025). \textit{Small language models are
 the future of agentic AI} [Preprint]. arXiv:2506.02153.
 \url{https://doi.org/10.48550/arXiv.2506.02153}
 
+Bhatt, K., Lin, X., Amos, M., Salim, F. D., \& Hu, W. (2026).
+\textit{ThermoLLM: LLM-based multi-zone HVAC control with a
+spatiotemporal context} (arXiv:2606.22911). arXiv.
+\url{https://doi.org/10.48550/arXiv.2606.22911}
+
+Birkmose, R., Reece, N. M., Norvin, E. H., Bjerva, J., \& Zhang, M.
+(2025). \textit{On-device LLMs for Home Assistant: Dual role in intent
+detection and response generation} (arXiv:2502.12923). arXiv.
+\url{https://doi.org/10.48550/arXiv.2502.12923}
+
 Bischof, S., Trittenbach, H., Vollmer, M., Werle, D., Blank, T., \&
 Böhm, K. (2018). HIPE: An energy-status-data set from industrial
 production. In \textit{Proceedings of the Ninth International
@@ -3737,6 +3874,12 @@ Bundesnetzagentur. (n.d.). \textit{EEG-Vergütungssätze: Archiv}
 [Archive of EEG feed-in rates]. Retrieved 1 November 2026, from
 \url{https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/ErneuerbareEnergien/EEG_Foerderung/Archiv_VergSaetze/start.html}
 
+Choi, Y., Jung, D., \& Kim, H. (2025). DESAMO: A device for
+elder-friendly smart homes powered by embedded LLM with audio modality.
+In \textit{Adjunct Proceedings of the 38th Annual ACM Symposium on User
+Interface Software and Technology} (pp. 1--3). ACM.
+\url{https://doi.org/10.1145/3746058.3758344}
+
 Connectivity Standards Alliance. (2025, November 20). \textit{Matter 1.5
 introduces cameras, closures, and enhanced energy management
 capabilities} [Press release].
@@ -3750,6 +3893,12 @@ data-driven algorithm. \textit{Frontiers in Energy Research, 11},
 DeepSeek-AI. (2025). \textit{DeepSeek-R1: Incentivizing reasoning
 capability in LLMs via reinforcement learning} (arXiv:2501.12948).
 arXiv. \url{https://doi.org/10.48550/arXiv.2501.12948}
+
+Demirel, G., Fernengel, N., Butt, H., Rapp, N., Förderer, K., \&
+Hagenmeyer, V. (2026). Large language model guided reinforcement
+learning for heat pump control in smart buildings. In \textit{2026 IEEE
+Conference on Technologies for Sustainability (SusTech)} (pp. 1--8).
+IEEE. \url{https://doi.org/10.1109/SUSTECH67720.2026.11536607}
 
 Deutscher Wetterdienst. (n.d.). \textit{Hourly station observations
 for Germany: Air temperature and solar radiation, station 02712
@@ -3776,6 +3925,12 @@ El Makroum, R., Zwickl-Bernhard, S., \& Kranzl, L. (2026). Agentic AI
 home energy management system: A large language model framework for
 residential load scheduling. \textit{Results in Engineering, 29},
 109857. \url{https://doi.org/10.1016/j.rineng.2026.109857}
+
+El Makroum, R., Zwickl-Bernhard, S., Kranzl, L., \& Auer, H. (2026).
+Conversational demand response: Bidirectional aggregator-prosumer
+coordination through agentic AI. In \textit{2026 22nd International
+Conference on the European Energy Market (EEM)} (pp. 1--6). IEEE.
+\url{https://doi.org/10.1109/EEM68581.2026.11589778}
 
 EMHASS contributors. (2026). \textit{EMHASS: Energy Management for Home
 Assistant} (Version 0.18.4) [Computer software].
@@ -3805,6 +3960,11 @@ November 2026, from \url{https://docs.evcc.io/en/features/vehicle/}
 evcc. (2026). \textit{evcc} (Version 0.320.0) [Computer software].
 Retrieved 11 December 2026, from \url{https://docs.evcc.io}
 
+Farzaneh, A., \& Simeone, O. (2026). \textit{Think short, defer smart,
+act, and repeat: Calibrated reasoning and uncertainty-aware deferral for
+edge LLM agents} (arXiv:2607.26865). arXiv.
+\url{https://doi.org/10.48550/arXiv.2607.26865}
+
 Frantar, E., Ashkboos, S., Hoefler, T., \& Alistarh, D. (2023). OPTQ:
 Accurate quantization for generative pre-trained transformers. In
 \textit{The Eleventh International Conference on Learning
@@ -3822,6 +3982,22 @@ ggml-org. (2026). \textit{llama.cpp: LLM inference in C/C++} [Computer
 software]. Retrieved 11 December 2026, from
 \url{https://github.com/ggml-org/llama.cpp}
 
+Giudici, M., Sironi, A., Villa, I., Scherini, S., \& Garzotto, F.
+(2025). \textit{Generating HomeAssistant automations using an LLM-based
+chatbot} (arXiv:2505.02802). arXiv.
+\url{https://doi.org/10.48550/arXiv.2505.02802}
+
+Gupta, R., \& Haider, S. (2025). BitRL-Light: 1-bit LLM agents with deep
+reinforcement learning for energy-efficient smart home lighting
+optimization. In \textit{2025 IEEE International Performance, Computing,
+and Communications Conference (IPCCC)} (pp. 1--2). IEEE.
+\url{https://doi.org/10.1109/IPCCC66453.2025.11304691}
+
+He, T., \& Jazizadeh, F. (2025). \textit{Context-aware LLM-based AI
+agents for human-centered energy management systems in smart buildings}
+(arXiv:2512.25055). arXiv.
+\url{https://doi.org/10.48550/arXiv.2512.25055}
+
 Hevner, A. R. (2007). A three cycle view of design science research.
 \textit{Scandinavian Journal of Information Systems, 19}(2), 87--92.
 \url{https://aisel.aisnet.org/sjis/vol19/iss2/4}
@@ -3833,6 +4009,11 @@ science in information systems research. \textit{MIS Quarterly, 28}(1),
 Home Assistant. (n.d.). \textit{Assist: Talk to your smart home}.
 Home Assistant documentation. Retrieved 11 November 2026, from
 \url{https://www.home-assistant.io/voice_control/}
+
+Huang, X., Shen, L., Ma, Z., \& Zheng, Y. (2026). Toward
+privacy-preserving and personalized smart homes via tailored small
+language models. \textit{IEEE Transactions on Mobile Computing, 25}(7),
+9505--9520. \url{https://doi.org/10.1109/TMC.2026.3654976}
 
 International Electrotechnical Commission. (2018). \textit{Systems
 interface between customer energy management system and the power
@@ -3850,9 +4031,24 @@ Jonah, S., Moses, Q., Babatunde, A., Ajao-Olarinoye, M., \& Bammeke, D.
 (2026). LLMs for agentic home energy management [Preprint].
 arXiv:2607.04569. \url{https://doi.org/10.48550/arXiv.2607.04569}
 
-Jung, W. (2026). Multi-agent home energy management assistant (HEMA).
+Jung, W. (2026a). \textit{A comprehensive evaluation framework for
+conversational home energy management systems} (arXiv:2610.00073).
+arXiv. \url{https://doi.org/10.48550/arXiv.2610.00073}
+
+Jung, W. (2026b). Multi-agent home energy management assistant (HEMA).
 \textit{SoftwareX, 34}, 102633.
 \url{https://doi.org/10.1016/j.softx.2026.102633}
+
+King, E., Yu, H., Lee, S., \& Julien, C. (2024). Sasha: Creative
+goal-oriented reasoning in smart homes with large language models.
+\textit{Proceedings of the ACM on Interactive, Mobile, Wearable and
+Ubiquitous Technologies, 8}(1), 1--38.
+\url{https://doi.org/10.1145/3643505}
+
+Lim, E. J., Li, Z., \& Stein, S. (2026). AdaHome: An adaptive smart home
+assistant using local small language models. In \textit{Proceedings of
+the 28th International Conference on Multimodal Interaction}
+(pp. 472--476). ACM. \url{https://doi.org/10.1145/3776574.3831158}
 
 Lin, J., Tang, J., Tang, H., Yang, S., Chen, W.-M., Wang, W.-C., Xiao,
 G., Dang, X., Gan, C., \& Han, S. (2024). AWQ: Activation-aware weight
@@ -3878,6 +4074,10 @@ Xu, M. (2024). \textit{Small language models: Survey, measurements, and
 insights} [Preprint]. arXiv:2409.15790.
 \url{https://doi.org/10.48550/arXiv.2409.15790}
 
+Masood, M., Vasisht, D., \& Gupta, I. (2026). \textit{Trail: Accurate
+local smart home control using decision models} (arXiv:2611.00610).
+arXiv. \url{https://doi.org/10.48550/arXiv.2611.00610}
+
 Meta. (2024, September 25). \textit{Llama 3.2: Revolutionizing edge AI
 and vision with open, customizable models} [Blog post].
 \url{https://ai.meta.com/blog/llama-3-2-connect-2024-vision-edge-mobile-devices/}
@@ -3896,6 +4096,12 @@ powerful multimodal language models via Mixture-of-LoRAs}
 Miriyev, A., \& Kovač, M. (2020). Skills for physical artificial
 intelligence. \textit{Nature Machine Intelligence, 2}(11), 658--660.
 \url{https://doi.org/10.1038/s42256-020-00258-y}
+
+Mongaillard, T., Lasaulce, S., Hicheur, O., Zhang, C., Bariah, L.,
+Varma, V. S., Zou, H., Zhao, Q., \& Debbah, M. (2024). \textit{Large
+language models for power scheduling: A user-centric approach}
+(arXiv:2407.00476). arXiv.
+\url{https://doi.org/10.48550/arXiv.2407.00476}
 
 Murphy, M., \& Martineau, K. (2026, August 25). \textit{Granite 4.2
 brings native reasoning to enterprise agents} [Blog post]. IBM Research.
@@ -3947,6 +4153,11 @@ solve the interoperability roadblocks in residential demand
 flexibility?} Lawrence Berkeley National Laboratory.
 \url{https://doi.org/10.20357/B74S51}
 
+Purnananda, V., Wruck, B. J., \& Guo, M. (2026). \textit{Evolving
+LLM-derived control policies for residential EV charging and
+vehicle-to-grid energy optimization} (arXiv:2602.07275). arXiv.
+\url{https://doi.org/10.48550/arXiv.2602.07275}
+
 Qu, G., Chen, Q., Wei, W., Lin, Z., Chen, X., \& Huang, K. (2025).
 Mobile edge intelligence for large language models: A contemporary
 survey. \textit{IEEE Communications Surveys \& Tutorials, 27}(6),
@@ -3995,6 +4206,16 @@ energy management} [Preprint]. arXiv:1912.06943.
 Sha, L. (2001). Using simplicity to control complexity. \textit{IEEE
 Software, 18}(4), 20--28. \url{https://doi.org/10.1109/MS.2001.936213}
 
+Shioda, T., Terashima, K., \& Nagai, T. (2026). \textit{Verifier-based
+reinforcement fine-tuning of reasoning models for thermal energy storage
+control} (arXiv:2607.12856). arXiv.
+\url{https://doi.org/10.48550/arXiv.2607.12856}
+
+Sommer, A., Bazan, P., Babaeian, B., Fellerer, J., Powell, W. B., \&
+German, R. (2025). \textit{Adaptive self-improvement for smarter energy
+systems using agentic policy search} (arXiv:2501.19340). arXiv.
+\url{https://doi.org/10.48550/arXiv.2501.19340}
+
 Tricco, A. C., Lillie, E., Zarin, W., O'Brien, K. K., Colquhoun, H.,
 Levac, D., Moher, D., Peters, M. D. J., Horsley, T., Weeks, L., Hempel,
 S., Akl, E. A., Chang, C., McGowan, J., Stewart, L., Hartling, L.,
@@ -4032,6 +4253,12 @@ studies and a replication in software engineering. In
 and Assessment in Software Engineering (EASE '14)}, Article 38. ACM.
 \url{https://doi.org/10.1145/2601248.2601268}
 
+Wu, X., Wu, Z., Zhang, J., Fan, X., Ding, Z., Zhuang, Y., Yuan, M., Du,
+Y., Jia, H., Mu, Y., \& Chen, J. (2026). \textit{EnergyBridge:
+Benchmarking household energy management, user participation, and grid
+flexibility} (arXiv:2608.08691). arXiv.
+\url{https://doi.org/10.48550/arXiv.2608.08691}
+
 Xiao, Z., Zhang, D., Wu, Y., Xu, L., Wang, Y., Han, X., Fu, X., Zhong,
 T., Zeng, J., Song, M., \& Chen, G. (2024). Chain-of-Experts: When LLMs
 meet complex operations research problems. In \textit{The Twelfth
@@ -4049,10 +4276,28 @@ Y. (2023). ReAct: Synergizing reasoning and acting in language models.
 \textit{International Conference on Learning Representations (ICLR
 2023)}. \url{https://doi.org/10.48550/arXiv.2210.03629}
 
+Zaregarizi, S., \& Yavari, K. (2026). OccuReward: LLM-guided
+occupant-centric reward shaping for demographic equity in
+grid-interactive buildings. In \textit{Proceedings of the 2026 ACM
+Sustainability Week} (pp. 361--364). ACM.
+\url{https://doi.org/10.1145/3765611.3813759}
+
+Zhang, C., Patil, V., Lange, H., \& Aleem, U. (2026). \textit{What
+breaks under pruning in smart homes, and when? Evaluating LLM
+degradation across architectures and task complexity}
+(arXiv:2609.17515). arXiv.
+\url{https://doi.org/10.48550/arXiv.2609.17515}
+
 Zhang, L., \& Chen, Z. (2024). Large language model-based interpretable
 machine learning control in building energy systems. \textit{Energy and
 Buildings, 313}, 114278.
 \url{https://doi.org/10.1016/j.enbuild.2024.114278}
+
+Zhong, D., Xing, T., Sun, K., Yang, X., Huang, H., Qaisar, I., Jia, T.,
+Wang, S., \& Zhao, Q. (2026). \textit{Hierarchical control framework
+integrating LLMs with RL for decarbonized HVAC operation}
+(arXiv:2603.26050). arXiv.
+\url{https://doi.org/10.48550/arXiv.2603.26050}
 
 Zhou, Z., Chen, X., Li, E., Zeng, L., Luo, K., \& Zhang, J. (2019).
 Edge intelligence: Paving the last mile of artificial intelligence with
